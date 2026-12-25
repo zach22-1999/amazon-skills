@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQP 合成示例｜从搜索表现到运营动作</title>
+<style>body{margin:0;background:#f3f5f8;color:#182b3e;font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}main{max-width:1140px;margin:auto;padding:36px 24px 80px}header{border-top:6px solid #157b7b;padding:28px;background:white}h1{font-size:32px;line-height:1.3}h2{margin-top:44px;font-size:23px}h3{font-size:18px}p{max-width:960px}.tag{color:#157b7b;font-weight:700}.note{background:#fff1cf;padding:16px 20px;border-left:4px solid #c48b28}.card{background:white;padding:20px 24px;margin:20px 0;border-radius:8px}.scroll{overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;min-width:720px;background:white;font-size:14px}th,td{padding:11px 13px;border-bottom:1px solid #d8e1e9;text-align:left;vertical-align:top}th{background:#173b55;color:white;white-space:nowrap}tbody tr:nth-child(even){background:#f0f5f8}a{color:#126c85}code{background:#e7eef3;padding:2px 4px}small,.source{color:#526579;font-size:13px}nav{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px}.kpis{display:flex;flex-wrap:wrap;gap:15px}.kpis div{flex:1;min-width:130px;background:#e9f2f3;padding:16px}.kpis strong{font-size:28px;display:block}.check{color:#146a57}.bad{color:#9a3d25}@media(max-width:600px){main{padding:18px 14px}header{padding:20px}h1{font-size:27px}.card{padding:16px}}@media print{body{background:white;font-size:11pt}main{padding:0;max-width:none}header{padding:15px 0}.scroll{overflow:visible}table{min-width:0;font-size:9pt}th{color:black;background:#e7edf1}tr{break-inside:avoid}nav{display:none}h2{break-after:avoid}}</style></head>
+<body><main>
+<header><span class="tag">SQP 分析 1.1.0 · 全新合成数据</span><h1>搜索购买改善，先核实充电与夹持需求；<br>床头和柔性灯颈词先排查承接</h1><p>本报告示范如何从 SQP 数字走到运营动作。ExampleBrand、ExampleRival、产品资料和全部数量均为人工构造，不是任何真实品牌的经营结果。</p><p class="source">US · 品牌视图 ExampleBrand · 2026 年 7–9 月，三份完整月报，13 / 13 / 14 词，共 40 行。更新日 2026-11-13。只分析随包文件；未连接店铺、执行投放或改动页面。</p><nav><a href="#brand">搜索经营</a><a href="#history">历史复盘</a><a href="#roots">需求词根</a><a href="#listing">页面排查</a><a href="#ads">广告候选</a><a href="#actions">行动与验证</a><a href="#methods">口径与来源</a></nav></header>
+<div class="card"><p><b>判断：</b>观察到的购买改善集中在部分查询，不支持整组词直接扩量。优先核实 <code>rechargeable reading light</code> 和 <code>clip on reading light</code> 的产品匹配；<code>bedside</code> 与 <code>flexible</code> 点击表现好，但购买率低于同词市场，先查零售条件和页面承接。</p><div class="kpis"><div><strong>89 次</strong>9 月自身购买</div><div><strong>+17.57%</strong>固定同词较 8 月购买</div><div><strong>5 / 3 词</strong>购买优先 / 阶段潜力</div><div><strong>2 词</strong>优先表内通用需求词</div></div></div>
+<p class="note">当前只有历史合成 SQP 与演示产品设定。没有真实 ASIN、价格库存、广告 CPC、利润和优化动作记录。因此所有词均为历史候选；这份报告展示方法，不提供真实投放指令。</p>
+
+<h2 id="brand">1. 品牌搜索经营：购买份额提升，但不能等同品牌全貌</h2>
+<div class="scroll"><table><thead><tr><th>完整导出</th><th>查询词数</th><th>查询量（次）</th><th>自身点击（次）</th><th>自身购买（次）</th><th>曝光 / 点击 / 购买份额</th><th>自身 / 市场购买率</th></tr></thead><tbody>
+<tr><td>7 月</td><td>13</td><td>26,000</td><td>590</td><td>64</td><td>4.46% / 4.54% / 4.92%</td><td>10.85% / 10.00%</td></tr>
+<tr><td>8 月</td><td>13</td><td>26,000</td><td>590</td><td>74</td><td>4.46% / 4.54% / 5.69%</td><td>12.54% / 10.00%</td></tr>
+<tr><td>9 月</td><td>14</td><td>28,000</td><td>600</td><td>89</td><td>4.21% / 4.29% / 6.36%</td><td>14.83% / 10.00%</td></tr></tbody></table></div>
+<p class="source">来源：三份 raw/synthetic-2026-07/08/09.csv 全部数据行；份额为同范围自身计数÷市场计数，购买率为购买÷点击。clip on lamp 各月缺自身加购，故总体加购份额及依赖加购的比率均不可算；未偷偷删掉该词。此缺口不影响其已知点击/购买计数的独立汇总。</p>
+<p>9 月自有品牌词购买 25 次，占观察到的自身购买 28.09%；通用需求词 50 次，占 56.18%；竞品品牌词 8 次，占 8.99%；待确认词 6 次，占 6.74%。这是导出词范围的构成，不能推出全店获客、利润或品牌复购。全量汇总含明确排除词与质量异常词的已知数值，不代表它们能进入投放候选。</p>
+
+<h3>先读原表，再看事件比</h3><p>三个期间，市场点击/查询均为 50%，加购/查询为 10%，购买/查询为 5%。这些以查询量为分母的 Rate 不等于点击/曝光或购买/点击。完整导出与固定同词分别汇总，不能平均逐词百分比。</p>
+<p>以 9 月 rechargeable reading light 为例：原表查询 2,000，市场曝光 10,000、点击 1,000、加购 200、购买 100；自身曝光 500、点击 50、加购 20、购买 10。自身点击/曝光=50÷500=10%，市场=1,000÷10,000=10%；自身购买/点击=10÷50=20%，市场=100÷1,000=10%。购买次数核对：2,000×5×5%×10%×20%=10。自身加购/点击40%×购买/加购50%=购买/点击20%。这些是事件计数关系，不是同一批用户的路径。</p>
+<p>该词原表的市场/自身价格中位数（USD）：点击19.90/24.90、加购18.90/24.90、购买17.90/23.90；三期数值相同，没有价格变化证据。市场购买中的当日、次日、两日配送承诺分别20、30、10次，各占市场购买100次的20%、30%、10%。不能由这些市场数据判断自身实际履约，也不能把三个档位当作全部配送情况。其他词的价格与配送字段缺失，保留未知。以上均为合成示例。</p>
+<h2 id="history">2. 历史复盘：固定同词改善成立，优化原因仍未知</h2>
+<div class="scroll"><table><thead><tr><th>13 个固定同词</th><th>7 月</th><th>8 月</th><th>9 月</th></tr></thead><tbody>
+<tr><td>查询量覆盖当期导出</td><td>100%</td><td>100%</td><td>92.86%</td></tr>
+<tr><td>自身购买 / 点击（次）</td><td>64 / 590</td><td>74 / 590</td><td>87 / 590</td></tr>
+<tr><td>购买份额</td><td>4.92%</td><td>5.69%</td><td>6.69%</td></tr>
+<tr><td>每日自身购买（次/天）</td><td>2.06</td><td>2.39</td><td>2.90</td></tr></tbody></table></div>
+<p>9 月全量购买较 8 月增加 15 次，其中固定同词增加 13 次，新增导出词 compact reading light 贡献 2 次。该词此前未出现在报告中，不等于此前实际购买为零。固定同词增幅为 87/74−1=17.57%；因 9 月为 30 天、8 月为 31 天，日均增幅为 21.49%。</p>
+<p>固定同词 8→9 月变化分解：市场量项 0、份额项 +11、交叉项 0、未分解 +2，总计 +13 次。未分解来自 clip on lamp 缺自身加购，被完整质量规则隔离；warm reading light 自身零点击且前后购买均为零，对购买份额恒等式贡献为零。该分解不是页面优化的因果证据。7→8 月则为市场量项 0、份额项 +10、交叉项 0、未分解 0。</p>
+<p><b>复盘动作：</b>演示没有价格、库存或页面改版时间线，停止推断“哪次优化有效”。真实任务中只核对变化期已有的动作与零售记录，按同词/同周期对齐；查不到就保留原因未知。</p>
+
+<h2 id="roots">3. 需求与产品匹配：把词根放到能执行的位置</h2>
+<div class="scroll"><table><thead><tr><th>需求 / 实际词根</th><th>原完整搜索词</th><th>9 月点击 / 购买</th><th>购买指数</th><th>Listing 位置及核实项</th><th>广告扩展方向</th></tr></thead><tbody>
+<tr><td>充电 / rechargeable</td><td>rechargeable reading light</td><td>50 / 10</td><td>2.000</td><td>五点及规格图：核实接口、续航与测试条件；不能编小时数</td><td>原词优先匹配；新的充电长尾逐词测试</td></tr>
+<tr><td>夹持 / clip on</td><td>clip on reading light</td><td>40 / 6</td><td>1.500</td><td>场景/尺寸图：核实夹口范围和夹持材质</td><td>夹持需求单独分组；不自动推广整组</td></tr>
+<tr><td>调光 / dimmable</td><td>dimmable reading light</td><td>30 / 4</td><td>1.333</td><td>功能图和五点：核实档位、操作及亮度范围</td><td>第二表候选；先补购买样本</td></tr>
+<tr><td>光色 / amber</td><td>amber reading light</td><td>20 / 5</td><td>2.500</td><td>先核实是否支持该光色；未知不写进标题</td><td>低点击样本探索方向，未入正式两表</td></tr>
+<tr><td>床头 / bedside</td><td>bedside reading light</td><td>60 / 3</td><td>0.500</td><td>查安装、照明范围及价格配送；根因未知</td><td>暂不扩量，先查承接</td></tr>
+<tr><td>柔性灯颈 / flexible</td><td>flexible reading light</td><td>30 / 0</td><td>0.000</td><td>先核结构能力，再核对搜索图与详情描述</td><td>暂不扩量；零购买仍触发弱势提示</td></tr></tbody></table></div>
+<p class="source">来源：synthetic-2026-09.csv 第 3–8 行。所有市场购买/点击均为 100/1,000=10%。根词来自原查询文字；配置建议来自演示产品背景，尚无实测证据。</p>
+<p>clip on 根组还包含 clip on lamp（第 15 行），该词缺加购，即使已知购买率看起来有优势，也不能进入两表。根组包含全部观察并标质量问题；不能只挑成功词代表整组。新组合如 rechargeable clip on reading light 未在原表出现，没有历史指标，只能标为待测。不同根组可以重叠，不能求和当作总需求量。</p>
+
+<h2 id="listing">4. Listing 与零售排查：先有证据，再安排改动</h2>
+<div class="scroll"><table><thead><tr><th>对象</th><th>当前证据</th><th>要查的原因</th><th>具体交付件</th><th>执行条件</th></tr></thead><tbody>
+<tr><td>bedside / flexible</td><td>点击优势指数均 1.5；购买指数 0.5 / 0</td><td>可售、Buy Box、库存、价格、配送；随后核需求与页面表达是否一致</td><td>同期零售状态表 + 原词→缩略图→标题→首屏逐项对照</td><td>根因得到同时期证据支持后才改页面；不能据指数直接判主图差</td></tr>
+<tr><td>rechargeable / clip on</td><td>连续两期购买优势，产品设定支持充电与夹持</td><td>页面是否明确回答接口、夹持对象，是否有误导性规格</td><td>各一张规格图任务单和五点修订稿，附待补实测项</td><td>参数核实前保留待填，不公开未经验证卖点</td></tr>
+<tr><td>amber / dimmable</td><td>样本或购买次数不足；光色尚未验证</td><td>目标产品是否真的满足光色/调光需求</td><td>功能证据表；不把所有需求词堆标题</td><td>匹配失败则退出该测试方向</td></tr></tbody></table></div>
+
+<h2 id="ads">5. 广告关键词：先看购买优势，再看阶段优势</h2>
+<p>完整候选见 <a href="合成示例关键词.xlsx">两张表的合成示例 Excel</a>。第一表 5 词：自有品牌 1、通用需求 2、竞品品牌 1、待确认 1；第二表 3 词，全部通用需求。两表互斥，不含缺计数和明确不相关词。竞品和待确认词虽然达到数值门槛，仍需分别核实产品匹配与词义，不与通用拓新直接混投。</p>
+<div class="scroll"><table><thead><tr><th>词 / 表</th><th>7 月自身 P/C</th><th>8 月自身 P/C</th><th>9 月自身 P/C</th><th>9 月购买指数</th><th>动作</th></tr></thead><tbody>
+<tr><td>ExampleBrand reading light / 1</td><td>18/100=18%</td><td>21/100=21%</td><td>25/100=25%</td><td>2.500</td><td>品牌防御审核</td></tr>
+<tr><td>rechargeable reading light / 1</td><td>6/50=12%</td><td>8/50=16%</td><td>10/50=20%</td><td>2.000</td><td>匹配产品后优先精准测试</td></tr>
+<tr><td>clip on reading light / 1</td><td>4/40=10%</td><td>5/40=12.5%</td><td>6/40=15%</td><td>1.500</td><td>匹配产品后精准测试候选；同时核查购买/加购40%低于市场50%</td></tr>
+<tr><td>ExampleRival reading light / 1</td><td>5/60=8.33%</td><td>7/60=11.67%</td><td>8/60=13.33%</td><td>1.333</td><td>竞品词单独审核，不写进卖点；同时核查购买/加购40%低于市场50%</td></tr>
+<tr><td>ModelQ reading light / 1</td><td>3/50=6%</td><td>4/50=8%</td><td>6/50=12%</td><td>1.200</td><td>仅单期优势，词义/归属待确认；同时核查购买/加购40%低于市场50%</td></tr>
+<tr><td>dimmable reading light / 2</td><td>2/30=6.67%</td><td>3/30=10%</td><td>4/30=13.33%</td><td>1.333</td><td>购买不足5；先核查购买/加购40%低于市场50%，再决定测试</td></tr>
+<tr><td>bedside reading light / 2</td><td>7/60=11.67%</td><td>5/60=8.33%</td><td>3/60=5%</td><td>0.500</td><td>先核承接，暂不扩量；具体阶段和逐期变化见词表检查提示</td></tr>
+<tr><td>flexible reading light / 2</td><td>2/30=6.67%</td><td>1/30=3.33%</td><td>0/30=0%</td><td>0.000</td><td>先核承接，暂不扩量；具体阶段和逐期变化见词表检查提示</td></tr></tbody></table></div>
+<p class="source">P/C 为购买次数÷点击次数，每个词每月市场 P/C 均为 100/1,000=10%。最新期原行分别为 2、3、4、12、11、5、7、8。连续两期是标签，非额外入选门槛。缺真实 ASIN、CPC、利润和预算，Excel 对应投放字段保留可编辑空白。</p>
+<h3>为什么只有 2 个通用优先词</h3>
+<p>母集为最新期 11 个通用需求词。按质量→排除→可比性→购买率→点击→购买次数依次统计首个未过条件：</p>
+<div class="scroll"><table><thead><tr><th>互斥首因</th><th>词数</th><th>具体搜索词</th></tr></thead><tbody>
+<tr><td>数据质量不合格</td><td>1</td><td>clip on lamp</td></tr><tr><td>明确排除</td><td>1</td><td>tripod reading light</td></tr><tr><td>购买指数不可比</td><td>1</td><td>warm reading light</td></tr><tr><td>购买率未高于市场</td><td>3</td><td>bedside reading light；flexible reading light；reading lamp</td></tr><tr><td>点击不足 30</td><td>2</td><td>amber reading light；compact reading light</td></tr><tr><td>购买不足 5</td><td>1</td><td>dimmable reading light</td></tr><tr><td>通过</td><td>2</td><td>rechargeable reading light；clip on reading light</td></tr></tbody></table></div>
+<p>首因共计 11。逐词可能有多个失败条件，例如 compact 同时点击 10&lt;30、购买 2&lt;5；只记首因时归入点击不足。bedside 与 flexible 也同时购买不足。完整条件见运行产生的“筛选条件与词根明细.csv”。</p>
+<div class="scroll"><table><thead><tr><th>参数情景（点击 / 购买下限）</th><th>通用优先候选</th><th>相对基准新增</th><th>使用方式</th></tr></thead><tbody>
+<tr><td>30 / 5（正式基准）</td><td>2</td><td>—</td><td>保持两表原筛选</td></tr><tr><td>30 / 3</td><td>3</td><td>dimmable reading light</td><td>展示探索机会，不自动升级</td></tr><tr><td>20 / 3</td><td>4</td><td>dimmable、amber reading light</td><td>样本波动更大；先验产品能力</td></tr></tbody></table></div>
+<p>质量、明确排除和购买指数&gt;1均未放宽。样本门槛是筛查参数，不是官方标准或统计显著性证明。购买强也不说明广告 CPC 可承受；没有成本和归因数据，不能填预算、算 ACOS 或给确定性否词。</p>
+
+<h2 id="actions">6. 行动与验证：运营拿到后按顺序做什么</h2>
+<div class="scroll"><table><thead><tr><th>顺序 / 角色</th><th>对象与交付件</th><th>通过条件</th><th>复查或停止条件</th></tr></thead><tbody>
+<tr><td>先做 / 数据运营</td><td>补核 clip on lamp 原始加购；确认 ModelQ 含义</td><td>原表可追溯、分类有依据，重新跑数</td><td>拿不到原计数保留缺失，不估算后放入候选</td></tr>
+<tr><td>先做 / 店铺运营</td><td>bedside、flexible 同期可售/库存/配送/价格记录</td><td>排查项有日期与证据；找到可验证原因</td><td>无证据则原因未知，暂不扩量；不将相关性当根因</td></tr>
+<tr><td>随后 / 产品与内容</td><td>rechargeable、clip on、dimmable 规格核验表；页面修订稿</td><td>参数真实，页面文字与实物一致</td><td>功能不支持则停止该需求词方向；避免堆词和错误卖点</td></tr>
+<tr><td>条件齐全后 / 广告运营</td><td>原词→真实 ASIN→广告组映射，区分品牌防御与通用拓新</td><td>最新数据、可售、成本上限和预算得到确认及授权</td><td>按实际广告归因窗复查订单/花费，达到约定成本上限或产品失配停止；不由历史 SQP 自动推预算</td></tr>
+<tr><td>下一完整周期 / 运营负责人</td><td>同词 SQP 与实际广告报表分开复盘</td><td>核对样本、份额、购买承接及执行记录</td><td>保留反例；未执行动作不得写成有效改进</td></tr></tbody></table></div>
+
+<h2 id="methods">口径、来源与验收边界</h2>
+<p>实际示例列：自身 CTR＝Clicks: Brand Count ÷ Impressions: Brand Count；市场 CTR＝Clicks: Total Count ÷ Impressions: Total Count；自身购买/点击＝Purchases: Brand Count ÷ Clicks: Brand Count；市场购买/点击＝Purchases: Total Count ÷ Clicks: Total Count。先加总计数再相除。原 Rate 以查询量为分母；本例未提供原 Rate 列，未把它伪装成读到的数据。</p>
+<p>完整定义、手算例子和官方字段链接见 <a href="../references/methodology.md">计算规则</a>。市场包含自身；四阶段为事件计数；缺失/零分母不补零；固定同词不是全市场。配置版本为随包 business-config.json，样本和分类规则可直接查看。</p>
+<ul><li><a href="raw/synthetic-2026-07.csv">7 月原表</a>：第 2–14 行，13 词。</li><li><a href="raw/synthetic-2026-08.csv">8 月原表</a>：第 2–14 行，13 词。</li><li><a href="raw/synthetic-2026-09.csv">9 月原表</a>：第 2–15 行，14 词。</li><li><a href="business-config.json">分类、词根与筛选配置</a>；<a href="产品背景_合成示例.md">合成产品背景</a>；随包 SHA256SUMS 可核对版本。</li></ul>
+<p>本例用于独立运行与数值验证。HTML 的内容、来源和表格可做静态检查，浏览器布局与原生 Excel/WPS 重算须按实际环境另验；不能把 Python 缓存回读等同原生引擎验证。没有执行真实业务动作。</p>
+<footer class="source">本项目使用了 Zach 的 Amazon Skills。Skill 来源：Zach｜公众号「Zach的进化笔记」。<a href="https://github.com/zach22-1999/amazon-skills">项目来源</a>。示例全部合成，不是经营建议。</footer>
+</main></body></html>

@@ -25,6 +25,8 @@ cd amazon-skills
 
 把目标 skill 目录复制到你的工作区：
 
+请复制完整目录，保留 `LICENSE`、`NOTICE.md` 及目录内原有第三方许可证。每个 skill 自带全文，单独安装不依赖仓库根目录。升级到新许可版本前，先阅读随包条款；商业交付及商业 Agent 服务须落实其中的来源展示要求。
+
 ```bash
 mkdir -p /path/to/your-workspace/.claude/skills
 cp -R skills/zach-seller-skill-creator /path/to/your-workspace/.claude/skills/

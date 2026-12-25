@@ -56,6 +56,18 @@ zach-sif-cvr-threshold-analyzer
 
 ---
 
+## 商业复用需要保留来源
+
+允许免费使用、修改和商用。用于商业交付、Agent 搭建或商业在线服务时，请在客户交付说明及用户可见的来源入口展示 Zach、公众号「Zach的进化笔记」和项目地址；这是本版本的许可条件。详细要求见随包的 [许可全文](LICENSE) 和 [来源说明](NOTICE.md)。
+
+> 本项目使用了 Zach 的 Amazon Skills。
+>
+> Skill 来源：Zach｜公众号「Zach的进化笔记」。
+>
+> 项目地址：[Amazon Skills](https://github.com/zach22-1999/amazon-skills)
+
+个人学习、企业内部使用无需增加界面署名。单独安装或再分发时，请保留这两个文件及适用的第三方许可证；来源说明不代表 Zach 为衍生产品背书。
+
 ## 当前 Skills
 
 | Skill | 解决什么问题 | 数据源 | 状态 |
@@ -66,6 +78,8 @@ zach-sif-cvr-threshold-analyzer
 | [zach-search-term-analyzer](./skills/zach-search-term-analyzer/README.md) | 场景化分析 Brand Analytics 热门搜索词报告：自家在/不在点击 TOP3 走不同判断（收割/漏水/预警 vs 机会/伏击/头部满足），输出市场结构象限与成交系数 | Brand Analytics 导出 CSV | Ready |
 | [zach-search-term-report-analyzer](./skills/zach-search-term-report-analyzer/README.md) | 用词根级 AI 分类与决策继承分析 Amazon Ads 搜索词报告，输出 Markdown、CSV、HTML 和 JSON 六类结果 | 本地报表 + 可选 Amazon 网页抓取 | Ready |
 | [zach-sif-cvr-threshold-analyzer](./skills/zach-sif-cvr-threshold-analyzer/README.md) | 对齐 ASIN 360 业务报表和自然排名数据，输出 CVR 观察线、危险线和广告确认线 | 领星 ASIN 360 业务报表 + 用户自己的 SIF MCP | Ready |
+| [zach-sqp-analyzer](./skills/zach-sqp-analyzer/README.md) | SQP 搜索表现、历史复盘、价格配送与 Listing/广告行动，附双 Sheet 关键词明细 | 用户原始 SQP 文件；包内仅合成示例 | 本地版本 1.1.0，尚未发布 |
+| [zach-sqp-focus](./skills/zach-sqp-focus/README.md) | 纯 SQP 聚焦版（零广告后台依赖）：局面气泡图、漏斗热力表、S1–S4、比市场好/弱词表与可勾选操作单 | 用户原始 SQP 文件；包内为合成 Bluetooth Speaker / ABC 示例 | 本地版本 1.0.0，尚未发布 |
 | [zach-seller-skill-creator](./skills/zach-seller-skill-creator/README.md) | 把亚马逊卖家的实战流程沉淀成可安装、可评测、可迭代的 skill | 本地文件 + 可选评测脚本 | Ready |
 
 ---
@@ -100,4 +114,4 @@ zach-sif-cvr-threshold-analyzer
 
 ## License
 
-MIT
+[Zach Amazon Skills 署名许可 1.0](LICENSE)。允许商用，商业交付及商业 Agent 服务须展示来源；这是自定义许可，不是标准 MIT，也不声称已获 OSI 认证。第三方例外见 [来源说明](NOTICE.md)，版本边界见 [变更记录](CHANGELOG.md)。

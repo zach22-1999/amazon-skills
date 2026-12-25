@@ -1,0 +1,15 @@
+﻿Search Query,Search Query Volume,Impressions: Total Count,Impressions: Brand Count,Clicks: Total Count,Clicks: Brand Count,Cart Adds: Total Count,Cart Adds: Brand Count,Purchases: Total Count,Purchases: Brand Count,Clicks: Click Rate %,Clicks: Price (Median),Clicks: Brand Price (Median),Clicks: Same Day Shipping Speed,Clicks: One Day Shipping Speed,Clicks: Two Day Shipping Speed,Cart Adds: Cart Add Rate %,Cart Adds: Price (Median),Cart Adds: Brand Price (Median),Cart Adds: Same Day Shipping Speed,Cart Adds: One Day Shipping Speed,Cart Adds: Two Day Shipping Speed,Purchases: Purchase Rate %,Purchases: Price (Median),Purchases: Brand Price (Median),Purchases: Same Day Shipping Speed,Purchases: One Day Shipping Speed,Purchases: Two Day Shipping Speed
+ExampleBrand reading light,2000,10000,1000,1000,100,200,30,100,25,0.5,,,,,,0.1,,,,,,0.05,,,,,
+rechargeable reading light,2000,10000,500,1000,50,200,20,100,10,0.5,19.9,24.9,200,300,100,0.1,18.9,24.9,40,60,20,0.05,17.9,23.9,20,30,10
+clip on reading light,2000,10000,400,1000,40,200,15,100,6,0.5,,,,,,0.1,,,,,,0.05,,,,,
+dimmable reading light,2000,10000,200,1000,30,200,10,100,4,0.5,,,,,,0.1,,,,,,0.05,,,,,
+amber reading light,2000,10000,200,1000,20,200,8,100,5,0.5,,,,,,0.1,,,,,,0.05,,,,,
+bedside reading light,2000,10000,400,1000,60,200,18,100,3,0.5,,,,,,0.1,,,,,,0.05,,,,,
+flexible reading light,2000,10000,200,1000,30,200,8,100,0,0.5,,,,,,0.1,,,,,,0.05,,,,,
+reading lamp,2000,10000,1000,1000,50,200,10,100,5,0.5,,,,,,0.1,,,,,,0.05,,,,,
+tripod reading light,2000,10000,400,1000,60,200,20,100,9,0.5,,,,,,0.1,,,,,,0.05,,,,,
+ModelQ reading light,2000,10000,500,1000,50,200,15,100,6,0.5,,,,,,0.1,,,,,,0.05,,,,,
+ExampleRival reading light,2000,10000,500,1000,60,200,20,100,8,0.5,,,,,,0.1,,,,,,0.05,,,,,
+warm reading light,2000,10000,100,1000,0,200,0,100,0,0.5,,,,,,0.1,,,,,,0.05,,,,,
+compact reading light,2000,10000,100,1000,10,200,4,100,2,0.5,,,,,,0.1,,,,,,0.05,,,,,
+clip on lamp,2000,10000,400,1000,40,200,,100,6,0.5,,,,,,0.1,,,,,,0.05,,,,,

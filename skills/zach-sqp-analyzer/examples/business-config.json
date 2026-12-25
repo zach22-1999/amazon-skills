@@ -1,0 +1,92 @@
+{
+  "brand_aliases": [
+    "examplebrand"
+  ],
+  "competitor_aliases": [
+    "examplerival"
+  ],
+  "generic_vocabulary": [
+    "reading",
+    "light",
+    "lamp",
+    "clip",
+    "on",
+    "rechargeable",
+    "dimmable",
+    "amber",
+    "bedside",
+    "flexible",
+    "tripod",
+    "warm",
+    "compact"
+  ],
+  "intent_patterns": {
+    "夹持需求": "\\bclip\\ on\\b",
+    "充电需求": "\\brechargeable\\b",
+    "调光需求": "\\bdimmable\\b",
+    "琥珀色光": "\\bamber\\b",
+    "床头场景": "\\bbedside\\b",
+    "可调灯颈": "\\bflexible\\b"
+  },
+  "root_rules": [
+    {
+      "root": "clip on",
+      "pattern": "\\bclip\\ on\\b",
+      "listing_use": "规格图/五点：核对夹口范围与夹持对象",
+      "ad_expansion": "clip on + reading light；先验证夹持范围"
+    },
+    {
+      "root": "rechargeable",
+      "pattern": "\\brechargeable\\b",
+      "listing_use": "五点/规格图：核对充电接口与续航条件",
+      "ad_expansion": "rechargeable + reading light；新组合另测"
+    },
+    {
+      "root": "dimmable",
+      "pattern": "\\bdimmable\\b",
+      "listing_use": "功能图/五点：核对调光档位与操作",
+      "ad_expansion": "dimmable + reading light；独立小组验证"
+    },
+    {
+      "root": "amber",
+      "pattern": "\\bamber\\b",
+      "listing_use": "光色图：核对色温及是否支持该光色",
+      "ad_expansion": "amber + reading light；先补样本"
+    },
+    {
+      "root": "bedside",
+      "pattern": "\\bbedside\\b",
+      "listing_use": "场景图：核对安装与光照范围",
+      "ad_expansion": "bedside + reading light；先核查购买承接"
+    },
+    {
+      "root": "flexible",
+      "pattern": "\\bflexible\\b",
+      "listing_use": "结构图：核对转动范围与稳定性",
+      "ad_expansion": "flexible + reading light；先核产品再测试"
+    }
+  ],
+  "thresholds": {
+    "impressions": 100,
+    "clicks": 30,
+    "carts": 10,
+    "purchases": 5
+  },
+  "threshold_scenarios": [
+    {
+      "clicks": 30,
+      "purchases": 3
+    },
+    {
+      "clicks": 20,
+      "purchases": 3
+    }
+  ],
+  "query_annotations": {
+    "tripod reading light": {
+      "exclude": true,
+      "annotation_basis": "合成产品档案仅支持夹持，无三脚架；示例人工排除，不是实际否词操作",
+      "relevance": "与合成目标产品不匹配"
+    }
+  }
+}

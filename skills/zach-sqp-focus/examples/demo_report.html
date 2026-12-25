@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC Bluetooth Speaker · 纯 SQP 聚焦分析</title>
+<style>
+/* 离线报告组件样式（中性灰设计变量，支持亮暗模式，无外部依赖） */
+:root{
+  --rk-bg:#f4f4f5;
+  --rk-card:#ffffff;
+  --rk-fg:#09090b;
+  --rk-muted:#f4f4f5;
+  --rk-muted-fg:#71717a;
+  --rk-border:#e4e4e7;
+  --rk-strong:#18181b;
+  --rk-strong-fg:#fafafa;
+  --rk-blue:#2167d5;
+  --rk-blue-soft:#cde2fb;
+  --rk-orange:#eb6834;
+  --rk-orange-soft:#fde5da;
+  --rk-green:#00692a;
+  --rk-green-soft:#edfaf2;
+  --rk-amber:#d48b22;
+  --rk-amber-soft:#fff7ea;
+  --rk-red:#b42318;
+  --rk-red-soft:#fff0f0;
+  --rk-gray:#a1a1aa;
+  --rk-gray-soft:#e4e4e7;
+  --rk-hatch:repeating-linear-gradient(135deg,#f4f4f5 0 4px,#e4e4e7 4px 6px);
+  --rk-on-fill:#ffffff;
+  --rk-radius:0.5rem;
+  --rk-card-radius:12px;
+  --rk-font:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  --rk-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --rk-size:13px/1.55;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --rk-bg:#09090b;
+  --rk-card:#111113;
+  --rk-fg:#fafafa;
+  --rk-muted:#1c1c1f;
+  --rk-muted-fg:#a1a1aa;
+  --rk-border:#27272a;
+  --rk-strong:#fafafa;
+  --rk-strong-fg:#09090b;
+  --rk-blue:#7fb2ff;
+  --rk-blue-soft:#182c49;
+  --rk-orange:#f08a5d;
+  --rk-orange-soft:#45210f;
+  --rk-green:#7fe0a3;
+  --rk-green-soft:#143324;
+  --rk-amber:#f0bc6a;
+  --rk-amber-soft:#382a16;
+  --rk-red:#ff9b94;
+  --rk-red-soft:#3c1c1c;
+  --rk-gray:#71717a;
+  --rk-gray-soft:#27272a;
+  --rk-hatch:repeating-linear-gradient(135deg,#1c1c1f 0 4px,#27272a 4px 6px);
+  --rk-on-fill:#ffffff;
+}}
+:root[data-theme=dark]{
+  --rk-bg:#09090b;
+  --rk-card:#111113;
+  --rk-fg:#fafafa;
+  --rk-muted:#1c1c1f;
+  --rk-muted-fg:#a1a1aa;
+  --rk-border:#27272a;
+  --rk-strong:#fafafa;
+  --rk-strong-fg:#09090b;
+  --rk-blue:#7fb2ff;
+  --rk-blue-soft:#182c49;
+  --rk-orange:#f08a5d;
+  --rk-orange-soft:#45210f;
+  --rk-green:#7fe0a3;
+  --rk-green-soft:#143324;
+  --rk-amber:#f0bc6a;
+  --rk-amber-soft:#382a16;
+  --rk-red:#ff9b94;
+  --rk-red-soft:#3c1c1c;
+  --rk-gray:#71717a;
+  --rk-gray-soft:#27272a;
+  --rk-hatch:repeating-linear-gradient(135deg,#1c1c1f 0 4px,#27272a 4px 6px);
+  --rk-on-fill:#ffffff;
+}
+
+
+/* 页面与排版 */
+.rk-page{background:var(--rk-bg);color:var(--rk-fg);font:var(--rk-size) var(--rk-font);-webkit-font-smoothing:antialiased;
+  font-feature-settings:"tnum";margin:0;min-height:100vh}
+.rk-wrap{max-width:1200px;margin:0 auto;padding:24px}
+.rk-wrap.narrow{max-width:880px}
+.rk-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.rk-crumb{font-size:12px;color:var(--rk-muted-fg)}
+.rk-h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0 0}
+.rk-h2{font-size:16px;font-weight:650;margin:28px 0 10px}
+.rk-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--rk-muted-fg)}
+.rk-lead{font-size:14px;line-height:1.7;margin:0 0 4px}
+.rk-muted{color:var(--rk-muted-fg)}.rk-small{font-size:12px}.rk-num{font-variant-numeric:tabular-nums}
+.rk-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--rk-muted-fg);padding:16px 4px}
+
+/* 栅格：.rk-grid + cols-2/3/4 或 .rk-grid.split（2:1）；子元素 .span-2 跨列 */
+.rk-grid{display:grid;gap:16px;margin-top:16px}
+.rk-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rk-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rk-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rk-grid.split{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.rk-grid .span-2{grid-column:span 2}
+@media (max-width:900px){.rk-grid.cols-2,.rk-grid.cols-3,.rk-grid.split{grid-template-columns:1fr}
+  .rk-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}.rk-grid .span-2{grid-column:auto}}
+
+/* 卡片 */
+.rk-card{background:var(--rk-card);border:1px solid var(--rk-border);border-radius:var(--rk-card-radius);
+  box-shadow:0 1px 2px rgba(0,0,0,.04);padding:18px 20px;min-width:0}
+.rk-card.emph{border:1.5px solid var(--rk-strong);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.rk-card.flat{box-shadow:none;background:transparent}
+.rk-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rk-card-title{font-size:14px;font-weight:600;margin:0}
+.rk-card-desc{font-size:12px;color:var(--rk-muted-fg);margin:2px 0 0}
+.rk-read{font-size:12px;color:var(--rk-muted-fg);border-top:1px dashed var(--rk-border);margin-top:12px;padding-top:10px}
+.rk-read b,.rk-read strong{color:var(--rk-fg);font-weight:600}
+
+/* 指标块 */
+.rk-stat .label{font-size:12px;color:var(--rk-muted-fg)}
+.rk-stat .value{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.rk-stat .delta{font-size:12px;margin-top:2px}
+.up{color:var(--rk-green)}.down{color:var(--rk-red)}.flat{color:var(--rk-muted-fg)}
+
+/* 徽章、按钮、提示框 */
+.rk-badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:600;
+  line-height:18px;border:1px solid transparent;white-space:nowrap;vertical-align:middle}
+.rk-badge.act,.rk-badge.orange{background:var(--rk-orange-soft);color:var(--rk-orange)}
+.rk-badge.good,.rk-badge.green{background:var(--rk-green-soft);color:var(--rk-green)}
+.rk-badge.info,.rk-badge.blue{background:var(--rk-blue-soft);color:var(--rk-blue)}
+.rk-badge.warn,.rk-badge.amber{background:var(--rk-amber-soft);color:var(--rk-amber)}
+.rk-badge.danger,.rk-badge.red{background:var(--rk-red-soft);color:var(--rk-red)}
+.rk-badge.secondary{background:var(--rk-muted);color:var(--rk-muted-fg)}
+.rk-badge.outline{border-color:var(--rk-border);color:var(--rk-fg)}
+.rk-badge.solid{background:var(--rk-strong);color:var(--rk-strong-fg)}
+.rk-btn{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border-radius:var(--rk-radius);
+  border:1px solid var(--rk-border);background:var(--rk-card);color:var(--rk-fg);font-size:12px;font-weight:500;white-space:nowrap;text-decoration:none}
+.rk-btn.primary{background:var(--rk-strong);color:var(--rk-strong-fg);border-color:var(--rk-strong)}
+.rk-callout{border:1px solid var(--rk-border);border-left:3px solid var(--rk-blue);border-radius:var(--rk-radius);
+  background:var(--rk-card);padding:12px 14px;font-size:13px}
+.rk-callout.act{border-left-color:var(--rk-orange)}.rk-callout.good{border-left-color:var(--rk-green)}
+.rk-callout.danger{border-left-color:var(--rk-red)}.rk-callout.warn{border-left-color:var(--rk-amber)}
+.rk-callout .title{font-weight:600;margin-bottom:2px}
+
+/* 列表：行动项 */
+.rk-list{display:flex;flex-direction:column;gap:10px}
+.rk-item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 12px;
+  border:1px solid var(--rk-border);border-radius:var(--rk-radius);background:var(--rk-card)}
+.rk-item .t{display:flex;gap:8px;align-items:center;min-width:0;font-weight:600;font-size:12.5px}
+.rk-item .t .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-item .d{grid-column:1/-1;font-size:11.5px;color:var(--rk-muted-fg)}
+
+/* 表格 */
+.rk-table-wrap{overflow-x:auto}
+.rk-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.rk-table th{font-weight:500;color:var(--rk-muted-fg);text-align:left;padding:8px 10px;border-bottom:1px solid var(--rk-border);white-space:nowrap}
+.rk-table td{padding:8px 10px;border-bottom:1px solid var(--rk-border)}
+.rk-table tr:last-child td{border-bottom:none}
+.rk-table .r,.rk-table th.r{text-align:right;font-variant-numeric:tabular-nums}
+.rk-table tbody tr:hover{background:var(--rk-muted)}
+.rk-table.compact td,.rk-table.compact th{padding:5px 8px}
+/* 格子表（矩阵/热力用） */
+.rk-cells{width:100%;border-collapse:separate;border-spacing:3px 4px;font-size:12px}
+.rk-cells th{font-weight:500;color:var(--rk-muted-fg);text-align:center;padding:0 2px 4px;vertical-align:bottom}
+.rk-cells th .id{display:block;color:var(--rk-fg);font-weight:600}
+.rk-cells th.l,.rk-cells td.l{text-align:left;white-space:nowrap;padding-right:12px}
+.rk-cells td{text-align:center;padding:0}
+.rk-cells td.l{font-weight:500}
+.rk-chip{display:inline-block;background:var(--rk-strong);color:var(--rk-strong-fg);border-radius:6px;padding:2px 10px;font-weight:600}
+.rk-cell{display:block;min-height:24px;line-height:24px;border-radius:5px;font-size:11px;font-weight:600;padding:0 6px;white-space:nowrap}
+.rk-cell.act{background:var(--rk-orange);color:var(--rk-on-fill)}.rk-cell.good{background:var(--rk-green);color:var(--rk-on-fill)}
+.rk-cell.danger{background:var(--rk-red);color:var(--rk-on-fill)}.rk-cell.pass{background:var(--rk-muted)}
+.rk-cell.thin{background:var(--rk-hatch)}
+
+/* 图例、横条、空状态、折叠 */
+.rk-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--rk-muted-fg)}
+.rk-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.rk-legend i.dot{border-radius:50%}.rk-legend i.hatch{background:var(--rk-hatch)}
+.rk-bar{position:relative;height:8px;background:var(--rk-muted);border-radius:4px;overflow:hidden}
+.rk-bar>span{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--rk-blue)}
+.rk-bar>i{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:var(--rk-strong)}
+.rk-empty{padding:24px;text-align:center;color:var(--rk-muted-fg);border:1px dashed var(--rk-border);border-radius:var(--rk-radius);font-size:12px}
+details.rk-details{border:1px solid var(--rk-border);border-radius:var(--rk-radius);background:var(--rk-card);margin-top:12px}
+details.rk-details>summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:12.5px}
+details.rk-details>div{padding:0 14px 12px}
+.rk-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.rk-chart svg text{font-family:var(--rk-font)}
+.rk-sub{font-size:12px;font-weight:600;margin:0 0 8px}
+.rk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rk-chip-btn{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--rk-border);background:var(--rk-card);color:var(--rk-fg);font-size:12px;cursor:pointer}
+.rk-chip-btn.on{background:var(--rk-strong);color:var(--rk-strong-fg);border-color:var(--rk-strong)}
+.rk-input{width:100%;min-width:80px;height:26px;border:1px solid var(--rk-border);border-radius:6px;padding:0 8px;font:inherit;font-size:12px;background:var(--rk-card);color:var(--rk-fg)}
+.rk-actions tr.done td{color:var(--rk-muted-fg)}.rk-actions tr.done td:nth-child(n+2):not(:nth-last-child(-n+2)){text-decoration:line-through}
+.rk-actions{min-width:760px}.rk-actions td{vertical-align:top}.rk-actions input[type=checkbox]{width:16px;height:16px;accent-color:var(--rk-strong)}
+button.rk-btn{cursor:pointer}
+@media print{.rk-page{background:#fff}.rk-card{box-shadow:none;break-inside:avoid}}
+
+</style>
+</head>
+<body class="rk-page">
+<div class="rk-wrap">
+  <header class="rk-header">
+    <div>
+      <div class="rk-crumb">sqp-focus · 纯 SQP 分析演示（人工合成数据，虚构品牌 ABC · ASIN B0DEMO0SPK）</div>
+      <h1 class="rk-h1">ABC Bluetooth Speaker：核心大词转化赢过市场，短板在点击率与 4 个弱词</h1>
+    </div>
+    <div class="rk-meta">
+      <span>4 周 SQP（11-08 ~ 12-05）· 无广告后台依赖</span>
+      <span class="rk-badge warn">最新完整周 2026-12-05</span>
+    </div>
+  </header>
+
+  <div class="rk-grid cols-4" id="stats"></div>
+
+  <div class="rk-grid split">
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">① 局面：每个通用词的市场多大，我们拿到多少</h2>
+          <p class="card-desc rk-card-desc">横轴搜索量，纵轴购买份额，气泡大小 = 市场购买量；2 个品牌词份额较高（78.7%–100.0%），已移出坐标避免压缩通用词</p>
+        </div>
+        <div class="rk-legend">
+          <span><i class="dot" style="background:var(--rk-green)"></i>比市场好</span>
+          <span><i class="dot" style="background:var(--rk-orange)"></i>比市场弱</span>
+          <span><i class="dot" style="background:var(--rk-gray)"></i>观察</span>
+        </div>
+      </div>
+      <div id="bubble"></div>
+      <div class="rk-read"><b>读法：</b>最大两个通用词 <code>bluetooth speaker</code>（份额 8.1%）和 <code>portable bluetooth speaker</code>（份额 9.2%）占比都不到一成；其中大词本身转化优于市场（1.13），拉高点击率就是最大增量。</div>
+    </section>
+
+    <section class="rk-callout act" style="align-self:start">
+      <div class="title">本周先做三件事</div>
+      <p style="margin:6px 0 8px"><b>1. 抢回被挤出的份额：</b><code>portable bluetooth speaker</code> 搜索量 +4%，但曝光份额相对掉了 22%（S2）。先查自然位是否滑落，再决定是否调竞价。</p>
+      <p style="margin:0 0 8px"><b>2. 先修主图，再加广告：</b><code>bluetooth speaker</code> 与 <code>wireless bluetooth speaker</code> 购买率都赢过市场（1.13 / 1.28），但点击率只有市场的 0.65 / 0.62。</p>
+      <p style="margin:0"><b>3. 拦住 4 个弱转化词：</b><code>mini bluetooth speaker</code>、<code>party speaker with lights</code>、<code>shower speaker waterproof</code> 均低于市场 0.70（S4），先停扩量，按各自短板改承接。</p>
+    </section>
+  </div>
+
+  <div class="rk-grid cols-2">
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">② 卡在哪一步：每一步我们的转化 ÷ 市场</h2>
+          <p class="rk-card-desc">1.00 = 与同词市场均值一致；橙色越深越落后，蓝色越深越领先</p>
+        </div>
+      </div>
+      <div id="heat"></div>
+      <div class="rk-read"><b>读法：</b><code>waterproof</code>、<code>outdoor</code>、<code>bass</code> 三个场景词全链路稳赢市场；<code>party speaker with lights</code> 卡在点击→加购（0.60），<code>shower speaker waterproof</code> 卡在加购→购买（0.57）。</div>
+    </section>
+
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">规则检查：精简 4 条纯 SQP 规则（S1–S4）</h2>
+          <p class="rk-card-desc">悬停格子看依据；不含需广告后台支持的规则，避免满屏斜纹</p>
+        </div>
+        <div class="rk-legend">
+          <span><i style="background:var(--rk-orange)"></i>需处理</span>
+          <span><i style="background:var(--rk-muted)"></i>未命中</span>
+          <span><i class="hatch"></i>数据不够</span>
+        </div>
+      </div>
+      <div id="matrix"></div>
+      <div class="rk-read"><b>读法：</b>S1（需求上涨）命中 <code>outdoor speaker waterproof</code>（+32%），S2（被挤出）命中 <code>portable bluetooth speaker</code>（-22%）；<code>bluetooth speaker for bike</code> 因点击不足 30，S4 保持「数据不够」。</div>
+    </section>
+  </div>
+
+  <div class="rk-grid cols-2">
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">③ 比市场好的词（核精准投放 / 稳住防御）</h2>
+          <p class="rk-card-desc">点击 ≥ 30、购买 ≥ 5 且购买率指数 &gt; 1.00；投放前需在后台核对 CPC 与 ACOS</p>
+        </div>
+        <button class="rk-btn" id="dl-better">导出 CSV</button>
+      </div>
+      <div class="rk-table-wrap"><table class="rk-table compact" id="tbl-better"></table></div>
+    </section>
+
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">④ 比市场弱的词（暂不扩量 / 先排查短板）</h2>
+          <p class="rk-card-desc">点击 ≥ 30 且购买率指数 &lt; 1.00（含 0–4 单）；先修最弱环节再动广告</p>
+        </div>
+        <button class="rk-btn" id="dl-weaker">导出 CSV</button>
+      </div>
+      <div class="rk-table-wrap"><table class="rk-table compact" id="tbl-weaker"></table></div>
+    </section>
+  </div>
+
+  <section class="rk-card emph" style="margin-top:16px">
+    <div class="rk-card-head">
+      <div><h2 class="rk-card-title" id="focus-title">头号词深挖</h2></div>
+      <span class="rk-badge solid">最大通用词</span>
+    </div>
+    <div class="rk-grid cols-2" style="margin-top:0">
+      <div>
+        <p class="rk-sub">最近 4 周购买：市场 vs 我们</p>
+        <div id="f-cols"></div>
+        <div class="rk-legend" style="margin-top:4px">
+          <span><i style="background:var(--rk-gray-soft)"></i>市场购买</span>
+          <span><i style="background:var(--rk-blue)"></i>我们的购买</span>
+        </div>
+      </div>
+      <div>
+        <p class="rk-sub">本周漏斗三段指数（竖线 = 1.00 与市场持平）</p>
+        <div id="f-meter"></div>
+        <div class="rk-read" id="f-advice" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rk-card" style="margin-top:16px" id="ops">
+    <div class="rk-card-head">
+      <div>
+        <h2 class="rk-card-title">本周操作单：直接分给运营执行</h2>
+        <p class="rk-card-desc">可按执行位置筛选、勾选完成、填写负责人和备注，再导出 CSV 交接（进度仅保存在本机浏览器，不写回任何系统）</p>
+      </div>
+    </div>
+    <div id="actions"></div>
+  </section>
+
+  <footer class="rk-footer">
+    <span id="foot-left"></span>
+    <span>口径：原始计数相除（非原表 Rate）；市场包含自身；全部示例为虚构合成数据</span>
+  </footer>
+</div>
+
+<script type="application/json" id="rk-data">{"schema_version": "1.0", "tool": "sqp-focus", "context": {"marketplace": "US", "view_type": "asin", "view_id": "B0DEMO0SPK", "period_type": "WEEK", "periods": [["2026-11-08", "2026-11-14"], ["2026-11-15", "2026-11-21"], ["2026-11-22", "2026-11-28"], ["2026-11-29", "2026-12-05"]], "latest_period": ["2026-11-29", "2026-12-05"], "has_prior_adjacent": true}, "thresholds": {"impressions": 100, "clicks": 30, "carts": 10, "purchases": 5, "volume_move": 0.2, "share_squeeze": 0.15, "funnel_index": 0.7}, "brand_aliases": ["abc"], "sources": [{"file": "sqp_abc_B0DEMO0SPK_US_week46_2026-11-08_2026-11-14.csv", "sha256": "8a03b974b0a62a0ee057a7a2ba5312e14f3295f6503242f74e356033bc5a77b6", "rows": 12, "marketplace": "US", "view_type": "asin", "view_id": "B0DEMO0SPK", "period": "WEEK", "start_date": "2026-11-08", "end_date": "2026-11-14", "warnings": []}, {"file": "sqp_abc_B0DEMO0SPK_US_week47_2026-11-15_2026-11-21.csv", "sha256": "7ded3e542144172e8556ceec1c41d14c5738d331b220226d7d1c5765de9a797b", "rows": 12, "marketplace": "US", "view_type": "asin", "view_id": "B0DEMO0SPK", "period": "WEEK", "start_date": "2026-11-15", "end_date": "2026-11-21", "warnings": []}, {"file": "sqp_abc_B0DEMO0SPK_US_week48_2026-11-22_2026-11-28.csv", "sha256": "6b1442b981cf7e196e466dfaf9dd2fa133a0df8f752baac0552a4889a930c613", "rows": 12, "marketplace": "US", "view_type": "asin", "view_id": "B0DEMO0SPK", "period": "WEEK", "start_date": "2026-11-22", "end_date": "2026-11-28", "warnings": []}, {"file": "sqp_abc_B0DEMO0SPK_US_week49_2026-11-29_2026-12-05.csv", "sha256": "a9ac680d78e989e36c0c08f414529af96fcea69304d804999352c8ab80f95f35", "rows": 12, "marketplace": "US", "view_type": "asin", "view_id": "B0DEMO0SPK", "period": "WEEK", "start_date": "2026-11-29", "end_date": "2026-12-05", "warnings": []}], "period_summaries": [{"period": ["2026-11-08", "2026-11-14"], "query_count": 12, "query_volume": 703273.0, "market_impressions": 2145191.0, "own_impressions": 276058.0, "impressions_share": 0.12868690946400577, "market_clicks": 244947.0, "own_clicks": 38217.0, "clicks_share": 0.15602150669328466, "market_carts": 61084.0, "own_carts": 11586.0, "carts_share": 0.18967323685416804, "market_purchases": 22924.0, "own_purchases": 5835.0, "purchases_share": 0.2545367300645612, "market_clicks_per_impressions": 0.11418423814010034, "own_clicks_per_impressions": 0.13843829919799464, "clicks_per_impressions_index": 1.2124116380067742, "market_carts_per_clicks": 0.24937639571009237, "own_carts_per_clicks": 0.30316351361959337, "carts_per_clicks_index": 1.2156864837040557, "market_purchases_per_carts": 0.3752864907340711, "own_purchases_per_carts": 0.5036250647332988, "purchases_per_carts_index": 1.3419749369293676, "market_purchases_per_clicks": 0.09358759241795164, "own_purchases_per_clicks": 0.15268074417144203, "purchases_per_clicks_index": 1.6314207922946349}, {"period": ["2026-11-15", "2026-11-21"], "query_count": 12, "query_volume": 717641.0, "market_impressions": 2210251.0, "own_impressions": 281721.0, "impressions_share": 0.12746108926090294, "market_clicks": 251494.0, "own_clicks": 38567.0, "clicks_share": 0.15335157101163446, "market_carts": 62631.0, "own_carts": 11632.0, "carts_share": 0.18572272516804778, "market_purchases": 23453.0, "own_purchases": 5829.0, "purchases_share": 0.24853963245640218, "market_clicks_per_impressions": 0.1137852669221731, "own_clicks_per_impressions": 0.13689785284022135, "clicks_per_impressions_index": 1.2031245919900755, "market_carts_per_clicks": 0.24903576228458732, "own_carts_per_clicks": 0.3016049990924884, "carts_per_clicks_index": 1.2110911152906112, "market_purchases_per_carts": 0.3744631252893934, "own_purchases_per_carts": 0.501117606602476, "purchases_per_carts_index": 1.3382295151630783, "market_purchases_per_clicks": 0.09325470985391301, "own_purchases_per_clicks": 0.1511395752845697, "purchases_per_clicks_index": 1.6207178760336662}, {"period": ["2026-11-22", "2026-11-28"], "query_count": 12, "query_volume": 726338.0, "market_impressions": 2171384.0, "own_impressions": 277721.0, "impressions_share": 0.12790045427248242, "market_clicks": 248482.0, "own_clicks": 38797.0, "clicks_share": 0.1561360581450568, "market_carts": 62084.0, "own_carts": 11807.0, "carts_share": 0.1901778235938406, "market_purchases": 23336.0, "own_purchases": 5967.0, "purchases_share": 0.255699348645869, "market_clicks_per_impressions": 0.11443484892584638, "own_clicks_per_impressions": 0.13969775422096276, "clicks_per_impressions_index": 1.2207623423480614, "market_carts_per_clicks": 0.24985310807221447, "own_carts_per_clicks": 0.304327654200067, "carts_per_clicks_index": 1.2180262897194294, "market_purchases_per_carts": 0.3758778429224921, "own_purchases_per_carts": 0.5053781654950453, "purchases_per_carts_index": 1.3445276836901952, "market_purchases_per_clicks": 0.09391424730966429, "own_purchases_per_clicks": 0.15380055158904038, "purchases_per_clicks_index": 1.6376700659902266}, {"period": ["2026-11-29", "2026-12-05"], "query_count": 12, "query_volume": 744494.0, "market_impressions": 2221946.0, "own_impressions": 270538.0, "impressions_share": 0.12175723442423893, "market_clicks": 253052.0, "own_clicks": 37617.0, "clicks_share": 0.14865324123105134, "market_carts": 63056.0, "own_carts": 11436.0, "carts_share": 0.18136259832529814, "market_purchases": 23608.0, "own_purchases": 5780.0, "purchases_share": 0.24483226025076246, "market_clicks_per_impressions": 0.11388755622323855, "own_clicks_per_impressions": 0.13904516186265886, "clicks_per_impressions_index": 1.2208986343521782, "market_carts_per_clicks": 0.24918198631111393, "own_carts_per_clicks": 0.3040114841693915, "carts_per_clicks_index": 1.2200379677117619, "market_purchases_per_carts": 0.3743973610758691, "own_purchases_per_carts": 0.5054214760405736, "purchases_per_carts_index": 1.349960038682413, "market_purchases_per_clicks": 0.09329307810252438, "own_purchases_per_clicks": 0.15365393306217934, "purchases_per_clicks_index": 1.647002502086183}], "rules": [{"id": "S1", "name": "跟着需求动", "counts": {"需处理": 1, "未命中": 11, "数据不够": 0}}, {"id": "S2", "name": "被挤出", "counts": {"需处理": 1, "未命中": 11, "数据不够": 0}}, {"id": "S3", "name": "点击漏斗断", "counts": {"需处理": 4, "未命中": 8, "数据不够": 0}}, {"id": "S4", "name": "购买漏斗断", "counts": {"需处理": 3, "未命中": 8, "数据不够": 1}}], "counts": {"total_queries": 12, "better": 7, "weaker": 4, "observe": 1, "actions": 17}, "board": [{"query": "bluetooth speaker", "keyword": "bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 191569.0, "market_impressions": 586012.0, "own_impressions": 64461.0, "market_clicks": 64461.0, "own_clicks": 4608.0, "market_carts": 15470.0, "own_carts": 1061.0, "market_purchases": 5569.0, "own_purchases": 450.0, "impressions_share": 0.10999945393609688, "clicks_share": 0.07148508400428166, "carts_share": 0.06858435681965094, "purchases_share": 0.08080445322319986, "stage_index": {"clicks_per_impressions": 0.6498676261230373, "carts_per_clicks": 0.9594219238176039, "purchases_per_carts": 1.1781761464306333, "purchases_per_clicks": 1.1303680250044892}, "own_ctr": 0.07148508400428166, "market_ctr": 0.10999945393609688, "own_buy_rate": 0.09765625, "market_buy_rate": 0.08639332309458432, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.019871785032718914, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -3.3631749601914507e-06, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.6498676261230373, "note": "点击率为市场的 0.65 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.1303680250044892, "note": "购买率为市场的 1.13 倍；更弱环节：点击→加购 0.96"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 189344.0, "market_purchases": 5709.0, "own_purchases": 462.0, "purchases_share": 0.08092485549132948, "impressions_share": 0.10999991677139599}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 185126.0, "market_purchases": 5244.0, "own_purchases": 424.0, "purchases_share": 0.08085430968726164, "impressions_share": 0.10999929328493845}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 195453.0, "market_purchases": 5396.0, "own_purchases": 436.0, "purchases_share": 0.08080059303187546, "impressions_share": 0.10999982388475019}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 191569.0, "market_purchases": 5569.0, "own_purchases": 450.0, "purchases_share": 0.08080445322319986, "impressions_share": 0.10999945393609688}]}, {"query": "portable bluetooth speaker", "keyword": "portable bluetooth speaker", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 140134.0, "market_impressions": 413660.0, "own_impressions": 45171.0, "market_clicks": 41366.0, "own_clicks": 4155.0, "market_carts": 9514.0, "own_carts": 936.0, "market_purchases": 3234.0, "own_purchases": 299.0, "impressions_share": 0.10919837547744525, "clicks_share": 0.10044480974713532, "carts_share": 0.09838133277275594, "purchases_share": 0.09245516388373531, "stage_index": {"clicks_per_impressions": 0.919837949126652, "carts_per_clicks": 0.9794566092606071, "purchases_per_carts": 0.9397632790489931, "purchases_per_clicks": 0.9204573548049567}, "own_ctr": 0.0919837949126652, "market_ctr": 0.1, "own_buy_rate": 0.07196149217809868, "market_buy_rate": 0.0781801479475898, "weakest_stage": "曝光→点击", "ad_advice": "暂不扩量；先核搜索缩略图、标题前段、价格展示与需求匹配", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.04254733474686612, "note": "搜索量 +4%，曝光份额相对 -22%"}, {"rule": "S2", "name": "被挤出", "state": "需处理", "value": -0.22000749582787948, "note": "搜索量 +4%，曝光份额相对 -22%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.919837949126652, "note": "点击率为市场的 0.92 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 0.9204573548049567, "note": "购买率为市场的 0.92 倍；更弱环节：加购→购买 0.94"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 135926.0, "market_purchases": 3294.0, "own_purchases": 390.0, "purchases_share": 0.11839708561020036, "impressions_share": 0.1399977689220333}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 138219.0, "market_purchases": 3438.0, "own_purchases": 407.0, "purchases_share": 0.1183827806864456, "impressions_share": 0.13999790755962319}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 134415.0, "market_purchases": 2969.0, "own_purchases": 352.0, "purchases_share": 0.11855843718423711, "impressions_share": 0.13999926267669427}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 140134.0, "market_purchases": 3234.0, "own_purchases": 299.0, "purchases_share": 0.09245516388373531, "impressions_share": 0.10919837547744525}]}, {"query": "waterproof bluetooth speaker", "keyword": "waterproof bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 81746.0, "market_impressions": 249125.0, "own_impressions": 24912.0, "market_clicks": 29895.0, "own_clicks": 2630.0, "market_carts": 7772.0, "own_carts": 717.0, "market_purchases": 2953.0, "own_purchases": 337.0, "impressions_share": 0.09999799297541395, "clicks_share": 0.08797457768857668, "carts_share": 0.09225424601132269, "purchases_share": 0.11412123264476803, "stage_index": {"clicks_per_impressions": 0.8797634339541854, "carts_per_clicks": 1.048646648102088, "purchases_per_carts": 1.2370295956975415, "purchases_per_clicks": 1.2972069391313081}, "own_ctr": 0.10557161207450225, "market_ctr": 0.12, "own_buy_rate": 0.12813688212927757, "market_buy_rate": 0.09877906004348554, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.016814201866640954, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 1.1609777258669851e-05, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.8797634339541854, "note": "点击率为市场的 0.88 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2972069391313081, "note": "购买率为市场的 1.30 倍；更弱环节：点击→加购 1.05"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 76870.0, "market_purchases": 2613.0, "own_purchases": 299.0, "purchases_share": 0.11442786069651742, "impressions_share": 0.1}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 81529.0, "market_purchases": 3087.0, "own_purchases": 353.0, "purchases_share": 0.11435050210560414, "impressions_share": 0.09999692848751046}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 83144.0, "market_purchases": 2993.0, "own_purchases": 342.0, "purchases_share": 0.11426662211827597, "impressions_share": 0.09999683203446746}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 81746.0, "market_purchases": 2953.0, "own_purchases": 337.0, "purchases_share": 0.11412123264476803, "impressions_share": 0.09999799297541395}]}, {"query": "wireless bluetooth speaker", "keyword": "wireless bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 68838.0, "market_impressions": 203801.0, "own_impressions": 18342.0, "market_clicks": 18342.0, "own_clicks": 1023.0, "market_carts": 4035.0, "own_carts": 229.0, "market_purchases": 1331.0, "own_purchases": 95.0, "impressions_share": 0.08999955839274587, "clicks_share": 0.05577363428197579, "carts_share": 0.05675340768277571, "purchases_share": 0.07137490608564989, "stage_index": {"clicks_per_impressions": 0.6197100883382918, "carts_per_clicks": 1.0175669635556912, "purchases_per_carts": 1.2576320788454032, "purchases_per_clicks": 1.2797248557409484}, "own_ctr": 0.05577363428197579, "market_ctr": 0.08999955839274587, "own_buy_rate": 0.09286412512218964, "market_buy_rate": 0.0725656962163341, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.034053867299574936, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 2.8892928447987742e-05, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.6197100883382918, "note": "点击率为市场的 0.62 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2797248557409484, "note": "购买率为市场的 1.28 倍；更弱环节：点击→加购 1.02"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 62729.0, "market_purchases": 1160.0, "own_purchases": 83.0, "purchases_share": 0.07155172413793104, "impressions_share": 0.08999555257809728}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 66724.0, "market_purchases": 1383.0, "own_purchases": 98.0, "purchases_share": 0.07086044830079537, "impressions_share": 0.08999730716718712}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 66571.0, "market_purchases": 1374.0, "own_purchases": 98.0, "purchases_share": 0.07132459970887918, "impressions_share": 0.08999695811707446}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 68838.0, "market_purchases": 1331.0, "own_purchases": 95.0, "purchases_share": 0.07137490608564989, "impressions_share": 0.08999955839274587}]}, {"query": "outdoor speaker waterproof", "keyword": "outdoor speaker waterproof", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 55440.0, "market_impressions": 158121.0, "own_impressions": 18974.0, "market_clicks": 17393.0, "own_clicks": 1982.0, "market_carts": 4348.0, "own_carts": 515.0, "market_purchases": 1521.0, "own_purchases": 230.0, "impressions_share": 0.11999671137926018, "clicks_share": 0.11395388949577416, "carts_share": 0.11844526218951242, "purchases_share": 0.15121630506245892, "stage_index": {"clicks_per_impressions": 0.9496417708949777, "carts_per_clicks": 1.0394139481645759, "purchases_per_carts": 1.2766766881778084, "purchases_per_clicks": 1.3269955569885712}, "own_ctr": 0.10445873300305682, "market_ctr": 0.10999803947609742, "own_buy_rate": 0.11604439959636731, "market_buy_rate": 0.0874489737250618, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "需处理", "value": 0.32000000000000006, "note": "搜索量 +32%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 1.79450582260543e-05, "note": "搜索量 +32%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.9496417708949777, "note": "点击率为市场的 0.95 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.3269955569885712, "note": "购买率为市场的 1.33 倍；更弱环节：点击→加购 1.04"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 41801.0, "market_purchases": 1253.0, "own_purchases": 189.0, "purchases_share": 0.15083798882681565, "impressions_share": 0.11999815741792833}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 43726.0, "market_purchases": 1258.0, "own_purchases": 190.0, "purchases_share": 0.151033386327504, "impressions_share": 0.1199984710649033}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 42000.0, "market_purchases": 1273.0, "own_purchases": 193.0, "purchases_share": 0.1516103692065986, "impressions_share": 0.1199945580699288}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 55440.0, "market_purchases": 1521.0, "own_purchases": 230.0, "purchases_share": 0.15121630506245892, "impressions_share": 0.11999671137926018}]}, {"query": "mini bluetooth speaker", "keyword": "mini bluetooth speaker", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 54974.0, "market_impressions": 155418.0, "own_impressions": 12433.0, "market_clicks": 18650.0, "own_clicks": 716.0, "market_carts": 4476.0, "own_carts": 109.0, "market_purchases": 1611.0, "own_purchases": 28.0, "impressions_share": 0.07999716892509233, "clicks_share": 0.03839142091152815, "carts_share": 0.024352100089365506, "purchases_share": 0.01738050900062073, "stage_index": {"clicks_per_impressions": 0.47990974464955216, "carts_per_clicks": 0.6343109869646183, "purchases_per_carts": 0.7137170485025541, "purchases_per_clicks": 0.4527185654491294}, "own_ctr": 0.05758867529960589, "market_ctr": 0.1199989705182154, "own_buy_rate": 0.03910614525139665, "market_buy_rate": 0.08638069705093834, "weakest_stage": "曝光→点击", "ad_advice": "暂不扩量；先核搜索缩略图、标题前段、价格展示与需求匹配", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.02576829063497099, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -1.7398068521634613e-05, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.47990974464955216, "note": "点击率为市场的 0.48 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "需处理", "value": 0.4527185654491294, "note": "购买率为市场的 0.45 倍；更弱环节：点击→加购 0.63"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 52321.0, "market_purchases": 1571.0, "own_purchases": 27.0, "purchases_share": 0.01718650541056652, "impressions_share": 0.07999656921929946}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 53490.0, "market_purchases": 1710.0, "own_purchases": 30.0, "purchases_share": 0.017543859649122806, "impressions_share": 0.07999515107434009}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 53593.0, "market_purchases": 1728.0, "own_purchases": 30.0, "purchases_share": 0.017361111111111112, "impressions_share": 0.07999856074553381}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 54974.0, "market_purchases": 1611.0, "own_purchases": 28.0, "purchases_share": 0.01738050900062073, "impressions_share": 0.07999716892509233}]}, {"query": "party speaker with lights", "keyword": "party speaker with lights", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 49181.0, "market_impressions": 144261.0, "own_impressions": 15868.0, "market_clicks": 14426.0, "own_clicks": 1364.0, "market_carts": 3462.0, "own_carts": 196.0, "market_purchases": 1211.0, "own_purchases": 65.0, "impressions_share": 0.10999507836490804, "clicks_share": 0.09455150422847636, "carts_share": 0.05661467359907568, "purchases_share": 0.053674649050371594, "stage_index": {"clicks_per_impressions": 0.8595975895830746, "carts_per_clicks": 0.5987707341204295, "purchases_per_carts": 0.9480695663897267, "purchases_per_clicks": 0.567676310264414}, "own_ctr": 0.0859591630955382, "market_ctr": 0.09999930681195889, "own_buy_rate": 0.047653958944281524, "market_buy_rate": 0.08394565368085401, "weakest_stage": "点击→加购", "ad_advice": "暂不扩量；先核详情页首屏、卖点差异化与购买顾虑", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.026914724797461043, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -2.5639029420099213e-05, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.8595975895830746, "note": "点击率为市场的 0.86 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "需处理", "value": 0.567676310264414, "note": "购买率为市场的 0.57 倍；更弱环节：点击→加购 0.60"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 45710.0, "market_purchases": 1227.0, "own_purchases": 66.0, "purchases_share": 0.05378973105134474, "impressions_share": 0.10999712568949234}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 48325.0, "market_purchases": 1251.0, "own_purchases": 67.0, "purchases_share": 0.053557154276578735, "impressions_share": 0.10999906086909857}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 47892.0, "market_purchases": 1239.0, "own_purchases": 66.0, "purchases_share": 0.053268765133171914, "impressions_share": 0.10999789860426651}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 49181.0, "market_purchases": 1211.0, "own_purchases": 65.0, "purchases_share": 0.053674649050371594, "impressions_share": 0.10999507836490804}]}, {"query": "shower speaker waterproof", "keyword": "shower speaker waterproof", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 34424.0, "market_impressions": 106949.0, "own_impressions": 7486.0, "market_clicks": 10694.0, "own_clicks": 583.0, "market_carts": 2352.0, "own_carts": 117.0, "market_purchases": 776.0, "own_purchases": 22.0, "impressions_share": 0.06999597939204667, "clicks_share": 0.05451655133719843, "carts_share": 0.04974489795918367, "purchases_share": 0.028350515463917526, "stage_index": {"clicks_per_impressions": 0.7788526114028901, "carts_per_clicks": 0.9124733083627962, "purchases_per_carts": 0.569918054454137, "purchases_per_clicks": 0.5200350126434546}, "own_ctr": 0.07787870691958322, "market_ctr": 0.09999158477405118, "own_buy_rate": 0.03773584905660377, "market_buy_rate": 0.07256405461006171, "weakest_stage": "加购→购买", "ad_advice": "暂不扩量；先核售价优惠、库存可售、配送时效与评论", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.022989158199466453, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -1.3723920399888456e-05, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.7788526114028901, "note": "点击率为市场的 0.78 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "需处理", "value": 0.5200350126434546, "note": "购买率为市场的 0.52 倍；更弱环节：加购→购买 0.57"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 33516.0, "market_purchases": 774.0, "own_purchases": 22.0, "purchases_share": 0.028423772609819122, "impressions_share": 0.069998594781957}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 33805.0, "market_purchases": 783.0, "own_purchases": 22.0, "purchases_share": 0.0280970625798212, "impressions_share": 0.06999194004131887}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 35234.0, "market_purchases": 759.0, "own_purchases": 22.0, "purchases_share": 0.028985507246376812, "impressions_share": 0.0699969400244798}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 34424.0, "market_purchases": 776.0, "own_purchases": 22.0, "purchases_share": 0.028350515463917526, "impressions_share": 0.06999597939204667}]}, {"query": "bass bluetooth speaker", "keyword": "bass bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 30038.0, "market_impressions": 90981.0, "own_impressions": 11827.0, "market_clicks": 10007.0, "own_clicks": 1353.0, "market_carts": 2601.0, "own_carts": 379.0, "market_purchases": 962.0, "own_purchases": 162.0, "impressions_share": 0.12999417460788515, "clicks_share": 0.13520535625062458, "carts_share": 0.14571318723567858, "purchases_share": 0.1683991683991684, "stage_index": {"clicks_per_impressions": 1.0400878089995835, "carts_per_clicks": 1.0777175644253032, "purchases_per_carts": 1.1556892796998337, "purchases_per_clicks": 1.2455066357505382}, "own_ctr": 0.11439925593979877, "market_ctr": 0.10998999791165188, "own_buy_rate": 0.1197339246119734, "market_buy_rate": 0.09613270710502649, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.017113314354896714, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 1.0644128316306123e-05, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 1.0400878089995835, "note": "点击率为市场的 1.04 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2455066357505382, "note": "购买率为市场的 1.25 倍；更弱环节：点击→加购 1.08"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 28471.0, "market_purchases": 867.0, "own_purchases": 146.0, "purchases_share": 0.16839677047289503, "impressions_share": 0.1299910998402848}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 29627.0, "market_purchases": 892.0, "own_purchases": 151.0, "purchases_share": 0.16928251121076232, "impressions_share": 0.129995019802215}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 30561.0, "market_purchases": 1012.0, "own_purchases": 171.0, "purchases_share": 0.16897233201581027, "impressions_share": 0.1299927909479381}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 30038.0, "market_purchases": 962.0, "own_purchases": 162.0, "purchases_share": 0.1683991683991684, "impressions_share": 0.12999417460788515}]}, {"query": "abc bluetooth speaker", "keyword": "abc bluetooth speaker", "kind": "品牌词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 19199.0, "market_impressions": 54476.0, "own_impressions": 37043.0, "market_clicks": 18521.0, "own_clicks": 14861.0, "market_carts": 6482.0, "own_carts": 5721.0, "market_purchases": 3370.0, "own_purchases": 3370.0, "impressions_share": 0.6799875174388722, "clicks_share": 0.8023864802116516, "carts_share": 0.8825979635914841, "purchases_share": 1.0, "stage_index": {"clicks_per_impressions": 1.1800017789058646, "carts_per_clicks": 1.0999661451906249, "purchases_per_carts": 1.133018703023947, "purchases_per_clicks": 1.2462822151941322}, "own_ctr": 0.40118240963204926, "market_ctr": 0.3399845803656656, "own_buy_rate": 0.2267680506022475, "market_buy_rate": 0.1819556179471951, "weakest_stage": "点击→加购", "ad_advice": "品牌防御：核对精准组是否覆盖与出价", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.01164506270418375, "note": "搜索量 +1%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 9.644834420008408e-08, "note": "搜索量 +1%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 1.1800017789058646, "note": "点击率为市场的 1.18 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2462822151941322, "note": "购买率为市场的 1.25 倍；更弱环节：点击→加购 1.10"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 18595.0, "market_purchases": 3511.0, "own_purchases": 3511.0, "purchases_share": 1.0, "impressions_share": 0.6799901307673328}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 18919.0, "market_purchases": 3415.0, "own_purchases": 3415.0, "purchases_share": 1.0, "impressions_share": 0.6799855098714002}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 18978.0, "market_purchases": 3550.0, "own_purchases": 3550.0, "purchases_share": 1.0, "impressions_share": 0.6799874518552084}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 19199.0, "market_purchases": 3370.0, "own_purchases": 3370.0, "purchases_share": 1.0, "impressions_share": 0.6799875174388722}]}, {"query": "bluetooth speaker for bike", "keyword": "bluetooth speaker for bike", "kind": "通用词", "pool": "观察", "pool_tag": "点击/购买样本不足", "persistent": false, "query_volume": 12264.0, "market_impressions": 38383.0, "own_impressions": 1151.0, "market_clicks": 3070.0, "own_clicks": 18.0, "market_carts": 552.0, "own_carts": 4.0, "market_purchases": 154.0, "own_purchases": 1.0, "impressions_share": 0.02998723393168851, "clicks_share": 0.005863192182410423, "carts_share": 0.007246376811594203, "purchases_share": 0.006493506493506494, "stage_index": {"clicks_per_impressions": 0.19552294138788817, "carts_per_clicks": 1.2359098228663445, "purchases_per_carts": 0.8961038961038961, "purchases_per_clicks": 1.1075036075036075}, "own_ctr": 0.015638575152041704, "market_ctr": 0.07998332595159316, "own_buy_rate": 0.05555555555555555, "market_buy_rate": 0.0501628664495114, "weakest_stage": "曝光→点击", "ad_advice": "先补周期或继续观察，不据此大调广告", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.029809387857922642, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 0.0003730225016638222, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.19552294138788817, "note": "点击率为市场的 0.20 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "数据不够", "value": null, "note": "点击不足 30 或数据异常"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 11814.0, "market_purchases": 133.0, "own_purchases": 1.0, "purchases_share": 0.007518796992481203, "impressions_share": 0.029996680447837765}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 11968.0, "market_purchases": 140.0, "own_purchases": 1.0, "purchases_share": 0.007142857142857143, "impressions_share": 0.029998568770573924}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 11909.0, "market_purchases": 146.0, "own_purchases": 1.0, "purchases_share": 0.00684931506849315, "impressions_share": 0.029976052189710698}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 12264.0, "market_purchases": 154.0, "own_purchases": 1.0, "purchases_share": 0.006493506493506494, "impressions_share": 0.02998723393168851}]}, {"query": "abc mini speaker", "keyword": "abc mini speaker", "kind": "品牌词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 6687.0, "market_impressions": 20759.0, "own_impressions": 12870.0, "market_clicks": 6227.0, "own_clicks": 4324.0, "market_carts": 1992.0, "own_carts": 1452.0, "market_purchases": 916.0, "own_purchases": 721.0, "impressions_share": 0.6199720603111903, "clicks_share": 0.6943953749799261, "carts_share": 0.7289156626506024, "purchases_share": 0.787117903930131, "stage_index": {"clicks_per_impressions": 1.1200430139244977, "carts_per_clicks": 1.0497127269484972, "purchases_per_carts": 1.0798477029124112, "purchases_per_clicks": 1.1335298769132576}, "own_ctr": 0.33597513597513595, "market_ctr": 0.2999662796859194, "own_buy_rate": 0.16674375578168363, "market_buy_rate": 0.14710133290509073, "weakest_stage": "点击→加购", "ad_advice": "品牌防御：核对精准组是否覆盖与出价", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.015027322404371546, "note": "搜索量 +2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -4.347665817128199e-05, "note": "搜索量 +2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 1.1200430139244977, "note": "点击率为市场的 1.12 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.1335298769132576, "note": "购买率为市场的 1.13 倍；更弱环节：点击→加购 1.05"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 6176.0, "market_purchases": 812.0, "own_purchases": 639.0, "purchases_share": 0.7869458128078818, "impressions_share": 0.6199500434404865}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 6183.0, "market_purchases": 852.0, "own_purchases": 671.0, "purchases_share": 0.7875586854460094, "impressions_share": 0.6199751346871115}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 6588.0, "market_purchases": 897.0, "own_purchases": 706.0, "purchases_share": 0.7870680044593088, "impressions_share": 0.6199990157964667}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 6687.0, "market_purchases": 916.0, "own_purchases": 721.0, "purchases_share": 0.787117903930131, "impressions_share": 0.6199720603111903}]}], "better_keywords": [{"query": "bluetooth speaker", "keyword": "bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 191569.0, "market_impressions": 586012.0, "own_impressions": 64461.0, "market_clicks": 64461.0, "own_clicks": 4608.0, "market_carts": 15470.0, "own_carts": 1061.0, "market_purchases": 5569.0, "own_purchases": 450.0, "impressions_share": 0.10999945393609688, "clicks_share": 0.07148508400428166, "carts_share": 0.06858435681965094, "purchases_share": 0.08080445322319986, "stage_index": {"clicks_per_impressions": 0.6498676261230373, "carts_per_clicks": 0.9594219238176039, "purchases_per_carts": 1.1781761464306333, "purchases_per_clicks": 1.1303680250044892}, "own_ctr": 0.07148508400428166, "market_ctr": 0.10999945393609688, "own_buy_rate": 0.09765625, "market_buy_rate": 0.08639332309458432, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.019871785032718914, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -3.3631749601914507e-06, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.6498676261230373, "note": "点击率为市场的 0.65 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.1303680250044892, "note": "购买率为市场的 1.13 倍；更弱环节：点击→加购 0.96"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 189344.0, "market_purchases": 5709.0, "own_purchases": 462.0, "purchases_share": 0.08092485549132948, "impressions_share": 0.10999991677139599}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 185126.0, "market_purchases": 5244.0, "own_purchases": 424.0, "purchases_share": 0.08085430968726164, "impressions_share": 0.10999929328493845}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 195453.0, "market_purchases": 5396.0, "own_purchases": 436.0, "purchases_share": 0.08080059303187546, "impressions_share": 0.10999982388475019}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 191569.0, "market_purchases": 5569.0, "own_purchases": 450.0, "purchases_share": 0.08080445322319986, "impressions_share": 0.10999945393609688}]}, {"query": "waterproof bluetooth speaker", "keyword": "waterproof bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 81746.0, "market_impressions": 249125.0, "own_impressions": 24912.0, "market_clicks": 29895.0, "own_clicks": 2630.0, "market_carts": 7772.0, "own_carts": 717.0, "market_purchases": 2953.0, "own_purchases": 337.0, "impressions_share": 0.09999799297541395, "clicks_share": 0.08797457768857668, "carts_share": 0.09225424601132269, "purchases_share": 0.11412123264476803, "stage_index": {"clicks_per_impressions": 0.8797634339541854, "carts_per_clicks": 1.048646648102088, "purchases_per_carts": 1.2370295956975415, "purchases_per_clicks": 1.2972069391313081}, "own_ctr": 0.10557161207450225, "market_ctr": 0.12, "own_buy_rate": 0.12813688212927757, "market_buy_rate": 0.09877906004348554, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.016814201866640954, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 1.1609777258669851e-05, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.8797634339541854, "note": "点击率为市场的 0.88 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2972069391313081, "note": "购买率为市场的 1.30 倍；更弱环节：点击→加购 1.05"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 76870.0, "market_purchases": 2613.0, "own_purchases": 299.0, "purchases_share": 0.11442786069651742, "impressions_share": 0.1}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 81529.0, "market_purchases": 3087.0, "own_purchases": 353.0, "purchases_share": 0.11435050210560414, "impressions_share": 0.09999692848751046}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 83144.0, "market_purchases": 2993.0, "own_purchases": 342.0, "purchases_share": 0.11426662211827597, "impressions_share": 0.09999683203446746}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 81746.0, "market_purchases": 2953.0, "own_purchases": 337.0, "purchases_share": 0.11412123264476803, "impressions_share": 0.09999799297541395}]}, {"query": "outdoor speaker waterproof", "keyword": "outdoor speaker waterproof", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 55440.0, "market_impressions": 158121.0, "own_impressions": 18974.0, "market_clicks": 17393.0, "own_clicks": 1982.0, "market_carts": 4348.0, "own_carts": 515.0, "market_purchases": 1521.0, "own_purchases": 230.0, "impressions_share": 0.11999671137926018, "clicks_share": 0.11395388949577416, "carts_share": 0.11844526218951242, "purchases_share": 0.15121630506245892, "stage_index": {"clicks_per_impressions": 0.9496417708949777, "carts_per_clicks": 1.0394139481645759, "purchases_per_carts": 1.2766766881778084, "purchases_per_clicks": 1.3269955569885712}, "own_ctr": 0.10445873300305682, "market_ctr": 0.10999803947609742, "own_buy_rate": 0.11604439959636731, "market_buy_rate": 0.0874489737250618, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "需处理", "value": 0.32000000000000006, "note": "搜索量 +32%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 1.79450582260543e-05, "note": "搜索量 +32%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.9496417708949777, "note": "点击率为市场的 0.95 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.3269955569885712, "note": "购买率为市场的 1.33 倍；更弱环节：点击→加购 1.04"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 41801.0, "market_purchases": 1253.0, "own_purchases": 189.0, "purchases_share": 0.15083798882681565, "impressions_share": 0.11999815741792833}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 43726.0, "market_purchases": 1258.0, "own_purchases": 190.0, "purchases_share": 0.151033386327504, "impressions_share": 0.1199984710649033}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 42000.0, "market_purchases": 1273.0, "own_purchases": 193.0, "purchases_share": 0.1516103692065986, "impressions_share": 0.1199945580699288}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 55440.0, "market_purchases": 1521.0, "own_purchases": 230.0, "purchases_share": 0.15121630506245892, "impressions_share": 0.11999671137926018}]}, {"query": "bass bluetooth speaker", "keyword": "bass bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 30038.0, "market_impressions": 90981.0, "own_impressions": 11827.0, "market_clicks": 10007.0, "own_clicks": 1353.0, "market_carts": 2601.0, "own_carts": 379.0, "market_purchases": 962.0, "own_purchases": 162.0, "impressions_share": 0.12999417460788515, "clicks_share": 0.13520535625062458, "carts_share": 0.14571318723567858, "purchases_share": 0.1683991683991684, "stage_index": {"clicks_per_impressions": 1.0400878089995835, "carts_per_clicks": 1.0777175644253032, "purchases_per_carts": 1.1556892796998337, "purchases_per_clicks": 1.2455066357505382}, "own_ctr": 0.11439925593979877, "market_ctr": 0.10998999791165188, "own_buy_rate": 0.1197339246119734, "market_buy_rate": 0.09613270710502649, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.017113314354896714, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 1.0644128316306123e-05, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 1.0400878089995835, "note": "点击率为市场的 1.04 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2455066357505382, "note": "购买率为市场的 1.25 倍；更弱环节：点击→加购 1.08"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 28471.0, "market_purchases": 867.0, "own_purchases": 146.0, "purchases_share": 0.16839677047289503, "impressions_share": 0.1299910998402848}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 29627.0, "market_purchases": 892.0, "own_purchases": 151.0, "purchases_share": 0.16928251121076232, "impressions_share": 0.129995019802215}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 30561.0, "market_purchases": 1012.0, "own_purchases": 171.0, "purchases_share": 0.16897233201581027, "impressions_share": 0.1299927909479381}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 30038.0, "market_purchases": 962.0, "own_purchases": 162.0, "purchases_share": 0.1683991683991684, "impressions_share": 0.12999417460788515}]}, {"query": "wireless bluetooth speaker", "keyword": "wireless bluetooth speaker", "kind": "通用词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 68838.0, "market_impressions": 203801.0, "own_impressions": 18342.0, "market_clicks": 18342.0, "own_clicks": 1023.0, "market_carts": 4035.0, "own_carts": 229.0, "market_purchases": 1331.0, "own_purchases": 95.0, "impressions_share": 0.08999955839274587, "clicks_share": 0.05577363428197579, "carts_share": 0.05675340768277571, "purchases_share": 0.07137490608564989, "stage_index": {"clicks_per_impressions": 0.6197100883382918, "carts_per_clicks": 1.0175669635556912, "purchases_per_carts": 1.2576320788454032, "purchases_per_clicks": 1.2797248557409484}, "own_ctr": 0.05577363428197579, "market_ctr": 0.08999955839274587, "own_buy_rate": 0.09286412512218964, "market_buy_rate": 0.0725656962163341, "weakest_stage": "曝光→点击", "ad_advice": "核对广告后台是否已单独建精准投放，未建就加", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.034053867299574936, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 2.8892928447987742e-05, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.6197100883382918, "note": "点击率为市场的 0.62 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2797248557409484, "note": "购买率为市场的 1.28 倍；更弱环节：点击→加购 1.02"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 62729.0, "market_purchases": 1160.0, "own_purchases": 83.0, "purchases_share": 0.07155172413793104, "impressions_share": 0.08999555257809728}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 66724.0, "market_purchases": 1383.0, "own_purchases": 98.0, "purchases_share": 0.07086044830079537, "impressions_share": 0.08999730716718712}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 66571.0, "market_purchases": 1374.0, "own_purchases": 98.0, "purchases_share": 0.07132459970887918, "impressions_share": 0.08999695811707446}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 68838.0, "market_purchases": 1331.0, "own_purchases": 95.0, "purchases_share": 0.07137490608564989, "impressions_share": 0.08999955839274587}]}, {"query": "abc bluetooth speaker", "keyword": "abc bluetooth speaker", "kind": "品牌词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 19199.0, "market_impressions": 54476.0, "own_impressions": 37043.0, "market_clicks": 18521.0, "own_clicks": 14861.0, "market_carts": 6482.0, "own_carts": 5721.0, "market_purchases": 3370.0, "own_purchases": 3370.0, "impressions_share": 0.6799875174388722, "clicks_share": 0.8023864802116516, "carts_share": 0.8825979635914841, "purchases_share": 1.0, "stage_index": {"clicks_per_impressions": 1.1800017789058646, "carts_per_clicks": 1.0999661451906249, "purchases_per_carts": 1.133018703023947, "purchases_per_clicks": 1.2462822151941322}, "own_ctr": 0.40118240963204926, "market_ctr": 0.3399845803656656, "own_buy_rate": 0.2267680506022475, "market_buy_rate": 0.1819556179471951, "weakest_stage": "点击→加购", "ad_advice": "品牌防御：核对精准组是否覆盖与出价", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.01164506270418375, "note": "搜索量 +1%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": 9.644834420008408e-08, "note": "搜索量 +1%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 1.1800017789058646, "note": "点击率为市场的 1.18 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.2462822151941322, "note": "购买率为市场的 1.25 倍；更弱环节：点击→加购 1.10"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 18595.0, "market_purchases": 3511.0, "own_purchases": 3511.0, "purchases_share": 1.0, "impressions_share": 0.6799901307673328}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 18919.0, "market_purchases": 3415.0, "own_purchases": 3415.0, "purchases_share": 1.0, "impressions_share": 0.6799855098714002}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 18978.0, "market_purchases": 3550.0, "own_purchases": 3550.0, "purchases_share": 1.0, "impressions_share": 0.6799874518552084}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 19199.0, "market_purchases": 3370.0, "own_purchases": 3370.0, "purchases_share": 1.0, "impressions_share": 0.6799875174388722}]}, {"query": "abc mini speaker", "keyword": "abc mini speaker", "kind": "品牌词", "pool": "比市场好", "pool_tag": "连续两期优势", "persistent": true, "query_volume": 6687.0, "market_impressions": 20759.0, "own_impressions": 12870.0, "market_clicks": 6227.0, "own_clicks": 4324.0, "market_carts": 1992.0, "own_carts": 1452.0, "market_purchases": 916.0, "own_purchases": 721.0, "impressions_share": 0.6199720603111903, "clicks_share": 0.6943953749799261, "carts_share": 0.7289156626506024, "purchases_share": 0.787117903930131, "stage_index": {"clicks_per_impressions": 1.1200430139244977, "carts_per_clicks": 1.0497127269484972, "purchases_per_carts": 1.0798477029124112, "purchases_per_clicks": 1.1335298769132576}, "own_ctr": 0.33597513597513595, "market_ctr": 0.2999662796859194, "own_buy_rate": 0.16674375578168363, "market_buy_rate": 0.14710133290509073, "weakest_stage": "点击→加购", "ad_advice": "品牌防御：核对精准组是否覆盖与出价", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.015027322404371546, "note": "搜索量 +2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -4.347665817128199e-05, "note": "搜索量 +2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 1.1200430139244977, "note": "点击率为市场的 1.12 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 1.1335298769132576, "note": "购买率为市场的 1.13 倍；更弱环节：点击→加购 1.05"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 6176.0, "market_purchases": 812.0, "own_purchases": 639.0, "purchases_share": 0.7869458128078818, "impressions_share": 0.6199500434404865}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 6183.0, "market_purchases": 852.0, "own_purchases": 671.0, "purchases_share": 0.7875586854460094, "impressions_share": 0.6199751346871115}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 6588.0, "market_purchases": 897.0, "own_purchases": 706.0, "purchases_share": 0.7870680044593088, "impressions_share": 0.6199990157964667}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 6687.0, "market_purchases": 916.0, "own_purchases": 721.0, "purchases_share": 0.787117903930131, "impressions_share": 0.6199720603111903}]}], "weaker_keywords": [{"query": "portable bluetooth speaker", "keyword": "portable bluetooth speaker", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 140134.0, "market_impressions": 413660.0, "own_impressions": 45171.0, "market_clicks": 41366.0, "own_clicks": 4155.0, "market_carts": 9514.0, "own_carts": 936.0, "market_purchases": 3234.0, "own_purchases": 299.0, "impressions_share": 0.10919837547744525, "clicks_share": 0.10044480974713532, "carts_share": 0.09838133277275594, "purchases_share": 0.09245516388373531, "stage_index": {"clicks_per_impressions": 0.919837949126652, "carts_per_clicks": 0.9794566092606071, "purchases_per_carts": 0.9397632790489931, "purchases_per_clicks": 0.9204573548049567}, "own_ctr": 0.0919837949126652, "market_ctr": 0.1, "own_buy_rate": 0.07196149217809868, "market_buy_rate": 0.0781801479475898, "weakest_stage": "曝光→点击", "ad_advice": "暂不扩量；先核搜索缩略图、标题前段、价格展示与需求匹配", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.04254733474686612, "note": "搜索量 +4%，曝光份额相对 -22%"}, {"rule": "S2", "name": "被挤出", "state": "需处理", "value": -0.22000749582787948, "note": "搜索量 +4%，曝光份额相对 -22%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.919837949126652, "note": "点击率为市场的 0.92 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "未命中", "value": 0.9204573548049567, "note": "购买率为市场的 0.92 倍；更弱环节：加购→购买 0.94"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 135926.0, "market_purchases": 3294.0, "own_purchases": 390.0, "purchases_share": 0.11839708561020036, "impressions_share": 0.1399977689220333}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 138219.0, "market_purchases": 3438.0, "own_purchases": 407.0, "purchases_share": 0.1183827806864456, "impressions_share": 0.13999790755962319}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 134415.0, "market_purchases": 2969.0, "own_purchases": 352.0, "purchases_share": 0.11855843718423711, "impressions_share": 0.13999926267669427}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 140134.0, "market_purchases": 3234.0, "own_purchases": 299.0, "purchases_share": 0.09245516388373531, "impressions_share": 0.10919837547744525}]}, {"query": "party speaker with lights", "keyword": "party speaker with lights", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 49181.0, "market_impressions": 144261.0, "own_impressions": 15868.0, "market_clicks": 14426.0, "own_clicks": 1364.0, "market_carts": 3462.0, "own_carts": 196.0, "market_purchases": 1211.0, "own_purchases": 65.0, "impressions_share": 0.10999507836490804, "clicks_share": 0.09455150422847636, "carts_share": 0.05661467359907568, "purchases_share": 0.053674649050371594, "stage_index": {"clicks_per_impressions": 0.8595975895830746, "carts_per_clicks": 0.5987707341204295, "purchases_per_carts": 0.9480695663897267, "purchases_per_clicks": 0.567676310264414}, "own_ctr": 0.0859591630955382, "market_ctr": 0.09999930681195889, "own_buy_rate": 0.047653958944281524, "market_buy_rate": 0.08394565368085401, "weakest_stage": "点击→加购", "ad_advice": "暂不扩量；先核详情页首屏、卖点差异化与购买顾虑", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.026914724797461043, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -2.5639029420099213e-05, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.8595975895830746, "note": "点击率为市场的 0.86 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "需处理", "value": 0.567676310264414, "note": "购买率为市场的 0.57 倍；更弱环节：点击→加购 0.60"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 45710.0, "market_purchases": 1227.0, "own_purchases": 66.0, "purchases_share": 0.05378973105134474, "impressions_share": 0.10999712568949234}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 48325.0, "market_purchases": 1251.0, "own_purchases": 67.0, "purchases_share": 0.053557154276578735, "impressions_share": 0.10999906086909857}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 47892.0, "market_purchases": 1239.0, "own_purchases": 66.0, "purchases_share": 0.053268765133171914, "impressions_share": 0.10999789860426651}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 49181.0, "market_purchases": 1211.0, "own_purchases": 65.0, "purchases_share": 0.053674649050371594, "impressions_share": 0.10999507836490804}]}, {"query": "mini bluetooth speaker", "keyword": "mini bluetooth speaker", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 54974.0, "market_impressions": 155418.0, "own_impressions": 12433.0, "market_clicks": 18650.0, "own_clicks": 716.0, "market_carts": 4476.0, "own_carts": 109.0, "market_purchases": 1611.0, "own_purchases": 28.0, "impressions_share": 0.07999716892509233, "clicks_share": 0.03839142091152815, "carts_share": 0.024352100089365506, "purchases_share": 0.01738050900062073, "stage_index": {"clicks_per_impressions": 0.47990974464955216, "carts_per_clicks": 0.6343109869646183, "purchases_per_carts": 0.7137170485025541, "purchases_per_clicks": 0.4527185654491294}, "own_ctr": 0.05758867529960589, "market_ctr": 0.1199989705182154, "own_buy_rate": 0.03910614525139665, "market_buy_rate": 0.08638069705093834, "weakest_stage": "曝光→点击", "ad_advice": "暂不扩量；先核搜索缩略图、标题前段、价格展示与需求匹配", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": 0.02576829063497099, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -1.7398068521634613e-05, "note": "搜索量 +3%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "需处理", "value": 0.47990974464955216, "note": "点击率为市场的 0.48 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "需处理", "value": 0.4527185654491294, "note": "购买率为市场的 0.45 倍；更弱环节：点击→加购 0.63"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 52321.0, "market_purchases": 1571.0, "own_purchases": 27.0, "purchases_share": 0.01718650541056652, "impressions_share": 0.07999656921929946}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 53490.0, "market_purchases": 1710.0, "own_purchases": 30.0, "purchases_share": 0.017543859649122806, "impressions_share": 0.07999515107434009}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 53593.0, "market_purchases": 1728.0, "own_purchases": 30.0, "purchases_share": 0.017361111111111112, "impressions_share": 0.07999856074553381}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 54974.0, "market_purchases": 1611.0, "own_purchases": 28.0, "purchases_share": 0.01738050900062073, "impressions_share": 0.07999716892509233}]}, {"query": "shower speaker waterproof", "keyword": "shower speaker waterproof", "kind": "通用词", "pool": "比市场弱", "pool_tag": "点击够但购买弱", "persistent": false, "query_volume": 34424.0, "market_impressions": 106949.0, "own_impressions": 7486.0, "market_clicks": 10694.0, "own_clicks": 583.0, "market_carts": 2352.0, "own_carts": 117.0, "market_purchases": 776.0, "own_purchases": 22.0, "impressions_share": 0.06999597939204667, "clicks_share": 0.05451655133719843, "carts_share": 0.04974489795918367, "purchases_share": 0.028350515463917526, "stage_index": {"clicks_per_impressions": 0.7788526114028901, "carts_per_clicks": 0.9124733083627962, "purchases_per_carts": 0.569918054454137, "purchases_per_clicks": 0.5200350126434546}, "own_ctr": 0.07787870691958322, "market_ctr": 0.09999158477405118, "own_buy_rate": 0.03773584905660377, "market_buy_rate": 0.07256405461006171, "weakest_stage": "加购→购买", "ad_advice": "暂不扩量；先核售价优惠、库存可售、配送时效与评论", "quality_issues": [], "cells": [{"rule": "S1", "name": "跟着需求动", "state": "未命中", "value": -0.022989158199466453, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S2", "name": "被挤出", "state": "未命中", "value": -1.3723920399888456e-05, "note": "搜索量 -2%，曝光份额相对 0%"}, {"rule": "S3", "name": "点击漏斗断", "state": "未命中", "value": 0.7788526114028901, "note": "点击率为市场的 0.78 倍"}, {"rule": "S4", "name": "购买漏斗断", "state": "需处理", "value": 0.5200350126434546, "note": "购买率为市场的 0.52 倍；更弱环节：加购→购买 0.57"}], "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 33516.0, "market_purchases": 774.0, "own_purchases": 22.0, "purchases_share": 0.028423772609819122, "impressions_share": 0.069998594781957}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 33805.0, "market_purchases": 783.0, "own_purchases": 22.0, "purchases_share": 0.0280970625798212, "impressions_share": 0.06999194004131887}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 35234.0, "market_purchases": 759.0, "own_purchases": 22.0, "purchases_share": 0.028985507246376812, "impressions_share": 0.0699969400244798}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 34424.0, "market_purchases": 776.0, "own_purchases": 22.0, "purchases_share": 0.028350515463917526, "impressions_share": 0.06999597939204667}]}], "actions": [{"tag": "S2 被挤出", "state": "需处理", "keyword": "portable bluetooth speaker", "kind": "通用词", "action": "查自然位与竞价", "where": "核查/广告", "evidence": "搜索量 +4%，曝光份额相对 -22%", "advice": "先确认自然位是否下滑，再决定提竞价还是查 Listing", "review": "下周曝光份额", "no": 1}, {"tag": "S4 购买漏斗断", "state": "需处理", "keyword": "mini bluetooth speaker", "kind": "通用词", "action": "改详情页承接", "where": "Listing", "evidence": "购买率为市场的 0.45 倍；更弱环节：点击→加购 0.63", "advice": "先不加广告；先核详情页首屏、卖点差异化与购买顾虑", "review": "下周购买/点击指数", "no": 2}, {"tag": "S4 购买漏斗断", "state": "需处理", "keyword": "party speaker with lights", "kind": "通用词", "action": "改详情页承接", "where": "Listing", "evidence": "购买率为市场的 0.57 倍；更弱环节：点击→加购 0.60", "advice": "先不加广告；先核详情页首屏、卖点差异化与购买顾虑", "review": "下周购买/点击指数", "no": 3}, {"tag": "S4 购买漏斗断", "state": "需处理", "keyword": "shower speaker waterproof", "kind": "通用词", "action": "改详情页承接", "where": "Listing", "evidence": "购买率为市场的 0.52 倍；更弱环节：加购→购买 0.57", "advice": "先不加广告；先核售价优惠、库存可售、配送时效与评论", "review": "下周购买/点击指数", "no": 4}, {"tag": "S3 点击漏斗断", "state": "需处理", "keyword": "bluetooth speaker", "kind": "通用词", "action": "改主图/价格展示", "where": "Listing", "evidence": "点击率为市场的 0.65 倍", "advice": "先不加广告；先核搜索缩略图、标题前段、价格展示与需求匹配", "review": "下周点击率指数", "no": 5}, {"tag": "S3 点击漏斗断", "state": "需处理", "keyword": "wireless bluetooth speaker", "kind": "通用词", "action": "改主图/价格展示", "where": "Listing", "evidence": "点击率为市场的 0.62 倍", "advice": "先不加广告；先核搜索缩略图、标题前段、价格展示与需求匹配", "review": "下周点击率指数", "no": 6}, {"tag": "S3 点击漏斗断", "state": "需处理", "keyword": "mini bluetooth speaker", "kind": "通用词", "action": "改主图/价格展示", "where": "Listing", "evidence": "点击率为市场的 0.48 倍", "advice": "先不加广告；先核搜索缩略图、标题前段、价格展示与需求匹配", "review": "下周点击率指数", "no": 7}, {"tag": "S3 点击漏斗断", "state": "需处理", "keyword": "bluetooth speaker for bike", "kind": "通用词", "action": "改主图/价格展示", "where": "Listing", "evidence": "点击率为市场的 0.20 倍", "advice": "先不加广告；先核搜索缩略图、标题前段、价格展示与需求匹配", "review": "下周点击率指数", "no": 8}, {"tag": "弱词排查", "state": "需处理", "keyword": "portable bluetooth speaker", "kind": "通用词", "action": "暂不扩量", "where": "广告后台", "evidence": "点击 4155，购买率指数 0.92", "advice": "暂不扩量；先核搜索缩略图、标题前段、价格展示与需求匹配", "review": "下周购买/点击指数", "no": 9}, {"tag": "S1 跟着需求动", "state": "需处理", "keyword": "outdoor speaker waterproof", "kind": "通用词", "action": "跟着加预算/备货", "where": "广告后台", "evidence": "搜索量 +32%，曝光份额相对 0%", "advice": "市场搜索量波动较大但曝光份额稳定，评估加投入", "review": "下周曝光份额与购买", "no": 10}, {"tag": "好词收割", "state": "好消息", "keyword": "bluetooth speaker", "kind": "通用词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 450，购买率指数 1.13", "advice": "核对广告后台是否已单独建精准投放，未建就加", "review": "精准组订单与 ACOS", "no": 11}, {"tag": "好词收割", "state": "好消息", "keyword": "waterproof bluetooth speaker", "kind": "通用词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 337，购买率指数 1.30", "advice": "核对广告后台是否已单独建精准投放，未建就加", "review": "精准组订单与 ACOS", "no": 12}, {"tag": "好词收割", "state": "好消息", "keyword": "wireless bluetooth speaker", "kind": "通用词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 95，购买率指数 1.28", "advice": "核对广告后台是否已单独建精准投放，未建就加", "review": "精准组订单与 ACOS", "no": 13}, {"tag": "好词收割", "state": "好消息", "keyword": "outdoor speaker waterproof", "kind": "通用词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 230，购买率指数 1.33", "advice": "核对广告后台是否已单独建精准投放，未建就加", "review": "精准组订单与 ACOS", "no": 14}, {"tag": "好词收割", "state": "好消息", "keyword": "bass bluetooth speaker", "kind": "通用词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 162，购买率指数 1.25", "advice": "核对广告后台是否已单独建精准投放，未建就加", "review": "精准组订单与 ACOS", "no": 15}, {"tag": "好词收割", "state": "好消息", "keyword": "abc bluetooth speaker", "kind": "品牌词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 3370，购买率指数 1.25", "advice": "品牌防御：核对精准组是否覆盖与出价", "review": "精准组订单与 ACOS", "no": 16}, {"tag": "好词收割", "state": "好消息", "keyword": "abc mini speaker", "kind": "品牌词", "action": "核精准投放", "where": "广告后台", "evidence": "连续两期优势；购买 721，购买率指数 1.13", "advice": "品牌防御：核对精准组是否覆盖与出价", "review": "精准组订单与 ACOS", "no": 17}], "focus": {"keyword": "bluetooth speaker", "weakest_stage": "曝光→点击", "stage_index": {"clicks_per_impressions": 0.6498676261230373, "carts_per_clicks": 0.9594219238176039, "purchases_per_carts": 1.1781761464306333, "purchases_per_clicks": 1.1303680250044892}, "trend": [{"period": ["2026-11-08", "2026-11-14"], "observed": true, "query_volume": 189344.0, "market_purchases": 5709.0, "own_purchases": 462.0, "purchases_share": 0.08092485549132948, "impressions_share": 0.10999991677139599}, {"period": ["2026-11-15", "2026-11-21"], "observed": true, "query_volume": 185126.0, "market_purchases": 5244.0, "own_purchases": 424.0, "purchases_share": 0.08085430968726164, "impressions_share": 0.10999929328493845}, {"period": ["2026-11-22", "2026-11-28"], "observed": true, "query_volume": 195453.0, "market_purchases": 5396.0, "own_purchases": 436.0, "purchases_share": 0.08080059303187546, "impressions_share": 0.10999982388475019}, {"period": ["2026-11-29", "2026-12-05"], "observed": true, "query_volume": 191569.0, "market_purchases": 5569.0, "own_purchases": 450.0, "purchases_share": 0.08080445322319986, "impressions_share": 0.10999945393609688}], "ad_advice": "核对广告后台是否已单独建精准投放，未建就加"}, "notes": ["所有转化率均按原始计数计算（购买÷点击等），不使用原表除以搜索查询量的 Rate 列", "市场数值包含自身；“比市场好”仅表示高于同词市场均值，不等于广告盈利，投放前需核实际 CPC 与 ACOS", "S1–S4 阈值是筛查参数，不是平台官方标准或统计显著性证明", "本工具仅依赖 SQP 报告，不推算 CPC、ACOS、预算耗尽或 SP/SB 叠投"]}</script>
+<script>
+/* report_kit UI · 图表与格子组件（离线、无依赖，内联 SVG）
+ * 数据由 <script type="application/json" id="rk-data"> 提供，图表从数据画出，避免手抄数字。
+ * 所有函数：RK.xxx(目标选择器或元素, 行数组, 选项)；字段可写字段名或函数 row => 值。
+ * 组件：bubble 气泡/散点 · columns 柱 · bars 横条列表 · heat 热力格 · matrix 状态矩阵 · meter 指数条
+ *       actions 可勾选/可导出的操作单 · download 导出 CSV
+ * 颜色写 CSS 变量名（如 'blue'、'orange' 或 'var(--rk-blue)'），亮暗模式自动跟随。 */
+(function (global) {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  function $(t) { return typeof t === 'string' ? document.querySelector(t) : t; }
+  function get(row, f) { return typeof f === 'function' ? f(row) : row == null ? undefined : row[f]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function color(c) { if (!c) return 'var(--rk-gray)'; return /^(#|var\(|rgb|hsl)/.test(c) ? c : 'var(--rk-' + c + ')'; }
+  function svg(w, h, label) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label || '图表') + '">'; }
+  /* 按容器实际宽度出图，字号不随缩放变小 */
+  function width(target, o, d) { if (o.width) return o.width; var el = $(target); var w = el && el.clientWidth; return w && w > 200 ? Math.round(w) : d; }
+  function mount(target, html) { var el = $(target); if (!el) throw new Error('RK: 找不到 ' + target); el.classList.add('rk-chart'); el.innerHTML = html; return el; }
+
+  var fmt = {
+    pct: function (v, d) { return v == null || isNaN(v) ? '–' : (v * 100).toFixed(d == null ? 1 : d) + '%'; },
+    idx: function (v) { return v == null || isNaN(v) ? '–' : Number(v).toFixed(2); },
+    num: function (v) { return v == null || isNaN(v) ? '–' : Math.round(v).toLocaleString('en-US'); },
+    signed: function (v, d) { return v == null || isNaN(v) ? '–' : (v > 0 ? '+' : '') + (v * 100).toFixed(d == null ? 0 : d) + '%'; },
+    short: function (v) { if (v == null || isNaN(v)) return '–'; var a = Math.abs(v); if (a >= 1e8) return (v / 1e8).toFixed(1) + '亿'; if (a >= 1e4) return (v / 1e4).toFixed(a >= 1e5 ? 0 : 1) + '万'; return Math.round(v).toLocaleString('en-US'); },
+    money: function (v, cur) { if (v == null || isNaN(v)) return '–'; var s = cur || '$'; return (v < 0 ? '-' : '') + s + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v)).toLocaleString('en-US') : Math.abs(v).toFixed(Math.abs(v) < 10 ? 2 : 0)); }
+  };
+
+  function data(id) { var el = document.getElementById(id || 'rk-data'); return el ? JSON.parse(el.textContent) : null; }
+
+  /* 气泡/散点：opts {x,y,r?,color?,label,xFmt,yFmt,xTitle,yTitle,corners:{tl,tr,bl,br},highlight?,tip?,height} */
+  function bubble(target, rows, o) {
+    o = o || {}; var W = width(target, o, 760), H = o.height || Math.round(W < 500 ? Math.max(300, W * 0.72) : Math.min(380, Math.max(260, W * 0.48))), L = 44, R = 16, T = 18, B = 38;
+    var pts = rows.filter(function (r) { return get(r, o.x) != null && get(r, o.y) != null; });
+    if (!pts.length) return mount(target, '<div class="rk-empty">没有可画的数据</div>');
+    var xs = pts.map(function (r) { return get(r, o.x); }), ys = pts.map(function (r) { return get(r, o.y); });
+    var xmax = o.xMax || Math.max.apply(null, xs) * 1.08, ymax = o.yMax || Math.max.apply(null, ys) * 1.18 || 1;
+    var rs = o.r ? pts.map(function (r) { return get(r, o.r) || 0; }) : [], rmax = Math.max.apply(null, rs.concat([1e-9]));
+    var xf = o.xFmt || fmt.short, yf = o.yFmt || fmt.pct;
+    function X(v) { return L + (W - L - R) * v / xmax; } function Y(v) { return T + (H - T - B) * (1 - v / ymax); }
+    var s = svg(W, H, o.ariaLabel);
+    for (var i = 0; i <= 4; i++) { var yv = ymax * i / 4; s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(yv) + '" y2="' + Y(yv) + '" style="stroke:var(--rk-muted)"/><text x="' + (L - 8) + '" y="' + (Y(yv) + 4) + '" font-size="10" text-anchor="end" style="fill:var(--rk-muted-fg)">' + yf(yv, 0) + '</text>'; }
+    for (var j = 0; j <= 4; j++) { var xv = xmax * j / 4; s += '<text x="' + X(xv) + '" y="' + (H - B + 16) + '" font-size="10" text-anchor="middle" style="fill:var(--rk-muted-fg)">' + xf(xv) + '</text>'; }
+    if (o.xTitle) s += '<text x="' + (W - R) + '" y="' + (H - 4) + '" font-size="10" text-anchor="end" style="fill:var(--rk-muted-fg)">' + esc(o.xTitle) + '</text>';
+    if (o.yTitle) s += '<text x="' + L + '" y="' + (T - 6) + '" font-size="10" style="fill:var(--rk-muted-fg)">' + esc(o.yTitle) + '</text>';
+    var c = o.corners || {};
+    if (c.tl) s += '<text x="' + (L + 8) + '" y="' + (T + 12) + '" font-size="10" style="fill:var(--rk-gray)">' + esc(c.tl) + '</text>';
+    if (c.tr) s += '<text x="' + (W - R - 4) + '" y="' + (T + 12) + '" font-size="10" text-anchor="end" style="fill:var(--rk-gray)">' + esc(c.tr) + '</text>';
+    if (c.bl) s += '<text x="' + (L + 8) + '" y="' + (H - B - 6) + '" font-size="10" style="fill:var(--rk-gray)">' + esc(c.bl) + '</text>';
+    if (c.br) s += '<text x="' + (W - R - 4) + '" y="' + (H - B - 6) + '" font-size="10" text-anchor="end" style="fill:var(--rk-gray)">' + esc(c.br) + '</text>';
+    var items = pts.map(function (r, k) {
+      var rawLabel = String(get(r, o.label) || '');
+      var dispLabel = W < 500 && rawLabel.length > 20 ? rawLabel.slice(0, 19) + '…' : rawLabel;
+      return { r: r, label: rawLabel, disp: dispLabel, cx: X(get(r, o.x)), cy: Y(get(r, o.y)), rad: o.r ? 6 + 20 * Math.sqrt((rs[k] || 0) / rmax) : (o.size || 7), hl: o.highlight && o.highlight(r) };
+    }).sort(function (a, b) { return b.rad - a.rad; });
+    items.forEach(function (p) {
+      s += '<circle cx="' + p.cx.toFixed(1) + '" cy="' + p.cy.toFixed(1) + '" r="' + p.rad.toFixed(1) + '" style="fill:' + color(o.color ? get(p.r, o.color) : 'blue') + ';fill-opacity:.85;stroke:var(--rk-card);stroke-width:1.5"><title>' + esc(o.tip ? o.tip(p.r) : p.label) + '</title></circle>';
+    });
+    var fSize = W < 500 ? 10 : 11, lh = fSize + 3;
+    function textW(str) {
+      var w = 0; for (var i = 0; i < str.length; i++) w += str.charCodeAt(i) > 127 ? fSize : fSize * 0.56;
+      return w + 4;
+    }
+    function rectOverlap(a, b) { return !(a.x2 <= b.x1 || a.x1 >= b.x2 || a.y2 <= b.y1 || a.y1 >= b.y2); }
+    function hitScore(box, owner) {
+      var score = 0;
+      for (var i = 0; i < placed.length; i++) if (rectOverlap(box, placed[i])) score += 100;
+      for (var j = 0; j < items.length; j++) {
+        var c = items[j];
+        var pad = c === owner ? 0 : 2;
+        var cb = { x1: c.cx - c.rad - pad, y1: c.cy - c.rad - pad, x2: c.cx + c.rad + pad, y2: c.cy + c.rad + pad };
+        if (rectOverlap(box, cb)) score += c === owner ? 200 : 40;
+      }
+      if (box.x1 < L || box.x2 > W - 2 || box.y1 < T - 2 || box.y2 > H - B + 4) score += 500;
+      return score;
+    }
+    var placed = [];
+    // Place highlighted / larger bubbles first so key labels get the cleanest spot
+    items.slice().sort(function (a, b) { return (b.hl ? 1 : 0) - (a.hl ? 1 : 0) || b.rad - a.rad; }).forEach(function (p) {
+      var w = textW(p.disp), cands = [];
+      var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+      var midX = clamp(p.cx - w / 2, L + 2, Math.max(L + 2, W - w - 4));
+      var dirs = [
+        { x: p.cx + p.rad + 5, y: p.cy + fSize * 0.35, anchor: 'start', bx: p.cx + p.rad + 5 },
+        { x: p.cx - p.rad - 5, y: p.cy + fSize * 0.35, anchor: 'end', bx: p.cx - p.rad - 5 - w },
+        { x: midX + w / 2, y: p.cy - p.rad - 6, anchor: 'middle', bx: midX },
+        { x: midX + w / 2, y: p.cy + p.rad + lh, anchor: 'middle', bx: midX }
+      ];
+      dirs.forEach(function (d) {
+        [0, -1, 1, -2, 2, -3, 3].forEach(function (step) {
+          var y = d.y + step * (lh + 1);
+          var x = d.anchor === 'start' ? clamp(d.x, L + 2, Math.max(L + 2, W - w - 4))
+            : d.anchor === 'end' ? clamp(d.x, w + L + 2, W - 4)
+            : clamp(d.x, w / 2 + L + 2, Math.max(w / 2 + L + 2, W - w / 2 - 4));
+          var bx = d.anchor === 'start' ? x : d.anchor === 'end' ? x - w : x - w / 2;
+          cands.push({ x: x, y: y, anchor: d.anchor, x1: bx, y1: y - fSize, x2: bx + w, y2: y + 3, step: Math.abs(step) });
+        });
+      });
+      var best = cands[0], bestScore = Infinity;
+      for (var k = 0; k < cands.length; k++) {
+        var sc = hitScore(cands[k], p) + cands[k].step * 4 + (cands[k].anchor === 'middle' ? 6 : 0);
+        if (sc < bestScore) { bestScore = sc; best = cands[k]; if (sc === 0) break; }
+      }
+      placed.push(best);
+      var dist = Math.hypot((best.x1 + best.x2) / 2 - p.cx, (best.y1 + best.y2) / 2 - p.cy);
+      if (best.step >= 2 && dist > p.rad + 18) {
+        var tx = clamp(p.cx, best.x1 + 4, best.x2 - 4), ty = best.y2 < p.cy ? best.y2 : best.y1;
+        s += '<line x1="' + p.cx.toFixed(1) + '" y1="' + p.cy.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y2="' + ty.toFixed(1) + '" style="stroke:var(--rk-border);stroke-width:1"/>';
+      }
+      s += '<text x="' + best.x.toFixed(1) + '" y="' + best.y.toFixed(1) + '" font-size="' + fSize + '" text-anchor="' + best.anchor + '" style="fill:var(--rk-fg);paint-order:stroke;stroke:var(--rk-card);stroke-width:3px;stroke-linejoin:round"' + (p.hl ? ' font-weight="700"' : '') + '>' + esc(p.disp) + '</text>';
+    });
+    return mount(target, s + '</svg>');
+  }
+
+  /* 柱：opts {label, series:[{key,name,color}], overlay?:true 叠放, fmt, height} */
+  function columns(target, rows, o) {
+    o = o || {}; var W = width(target, o, 360), H = o.height || 150, B = 20, n = rows.length || 1, ser = o.series || [];
+    var mx = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, ser.map(function (sr) { return get(r, sr.key) || 0; })); }).concat([1e-9]));
+    var slot = (W - 10) / n, groupW = Math.min(30, slot - 6), bw = o.overlay ? groupW : groupW / ser.length;
+    var s = svg(W, H + B, o.ariaLabel);
+    rows.forEach(function (r, i) {
+      var x0 = 5 + i * slot + (slot - groupW) / 2;
+      ser.forEach(function (sr, k) {
+        var v = get(r, sr.key), hgt = H * (v || 0) / mx, x = o.overlay ? x0 : x0 + k * bw;
+        s += '<rect x="' + x.toFixed(1) + '" y="' + (H - hgt).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="2" style="fill:' + color(sr.color) + '"><title>' + esc(get(r, o.label) + ' ' + sr.name + '：' + (o.fmt || fmt.num)(v)) + '</title></rect>';
+      });
+      s += '<text x="' + (x0 + groupW / 2) + '" y="' + (H + 14) + '" font-size="9" text-anchor="middle" style="fill:var(--rk-muted-fg)">' + esc(get(r, o.label)) + '</text>';
+    });
+    return mount(target, s + '</svg>');
+  }
+
+  /* 横条列表：opts {label, series:[{key,name,color}], fmt, right: row=>html, highlight, max} */
+  function bars(target, rows, o) {
+    o = o || {}; var ser = o.series || [];
+    if (!rows.length) return mount(target, '<div class="rk-empty">' + esc(o.empty || '没有数据') + '</div>');
+    var mx = o.max || Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, ser.map(function (sr) { return get(r, sr.key) || 0; })); }).concat([1e-9]));
+    var f = o.fmt || fmt.pct;
+    var html = rows.map(function (r) {
+      var lab = esc(get(r, o.label));
+      return '<div style="display:grid;grid-template-columns:minmax(110px,1.2fr) 2fr ' + (o.right ? 'auto' : '') + ';gap:10px;align-items:center;padding:5px 0">' +
+        '<div class="rk-small">' + (o.highlight && o.highlight(r) ? '<span class="rk-chip">' + lab + '</span>' : lab) + '</div><div style="display:flex;flex-direction:column;gap:3px">' +
+        ser.map(function (sr) { var v = get(r, sr.key); return '<div class="rk-bar" title="' + esc(sr.name + ' ' + f(v)) + '"><span style="width:' + (100 * (v || 0) / mx).toFixed(1) + '%;background:' + color(sr.color) + '"></span></div>'; }).join('') +
+        '</div>' + (o.right ? '<div>' + o.right(r) + '</div>' : '') + '</div>';
+    }).join('');
+    return mount(target, html);
+  }
+
+  /* 热力格：opts {label, cols:[{key,name}], pivot=1, span=0.5, fmt, highlight, lowColor='orange', highColor='blue'} */
+  function heat(target, rows, o) {
+    o = o || {}; var pv = o.pivot == null ? 1 : o.pivot, sp = o.span || 0.5, f = o.fmt || fmt.idx;
+    var lo = color(o.lowColor || 'orange'), hi = color(o.highColor || 'blue');
+    var s = '<div class="rk-table-wrap"><table class="rk-cells"><thead><tr><th class="l"></th>' + o.cols.map(function (c) { return '<th>' + esc(c.name) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var lab = esc(get(r, o.label));
+      s += '<tr><td class="l">' + (o.highlight && o.highlight(r) ? '<span class="rk-chip">' + lab + '</span>' : lab) + '</td>';
+      o.cols.forEach(function (c) {
+        var v = get(r, c.key);
+        if (v == null) { s += '<td><span class="rk-cell thin" title="样本不足或不可比">–</span></td>'; return; }
+        var k = Math.min(1, Math.abs(v - pv) / sp), a = Math.round(12 + 70 * k), bg = 'color-mix(in srgb, ' + (v < pv ? lo : hi) + ' ' + a + '%, transparent)';
+        s += '<td><span class="rk-cell" style="background:' + bg + ';color:' + (k > 0.6 ? 'var(--rk-on-fill)' : 'inherit') + ';font-size:12px">' + f(v) + '</span></td>';
+      });
+      s += '</tr>';
+    });
+    return mount(target, s + '</tbody></table></div>');
+  }
+
+  /* 状态矩阵：opts {label, cols:[{id,name,title}], cell:(row,col)=>{state:'act|good|danger|pass|thin', text, title}, highlight} */
+  function matrix(target, rows, o) {
+    var s = '<div class="rk-table-wrap"><table class="rk-cells"><thead><tr><th class="l"></th>' + o.cols.map(function (c) {
+      return '<th title="' + esc(c.title || '') + '"><span class="id">' + esc(c.id) + '</span>' + esc(c.name || '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var lab = esc(get(r, o.label));
+      s += '<tr><td class="l">' + (o.highlight && o.highlight(r) ? '<span class="rk-chip">' + lab + '</span>' : lab) + '</td>';
+      o.cols.forEach(function (c) { var x = o.cell(r, c) || { state: 'pass' }; s += '<td><span class="rk-cell ' + esc(x.state) + '" title="' + esc(x.title || '') + '">' + esc(x.text || '') + '</span></td>'; });
+      s += '</tr>';
+    });
+    return mount(target, s + '</tbody></table></div>');
+  }
+
+  /* 指数条：items [{label,value}]，opts {pivot=1, max=1.5, fmt} —— 低于基准橙、高于蓝，竖线为基准 */
+  function meter(target, items, o) {
+    o = o || {}; var pv = o.pivot == null ? 1 : o.pivot, mx = o.max || 1.5, f = o.fmt || fmt.idx;
+    return mount(target, items.map(function (it) {
+      var v = it.value, w = v == null ? 0 : Math.min(100, 100 * v / mx);
+      return '<div style="display:grid;grid-template-columns:84px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin:6px 0"><span>' + esc(it.label) + '</span>' +
+        '<div class="rk-bar" style="height:10px"><span style="width:' + w.toFixed(1) + '%;background:' + (v == null ? 'var(--rk-gray)' : v < pv ? 'var(--rk-orange)' : 'var(--rk-blue)') + '"></span><i style="left:' + (100 * pv / mx).toFixed(1) + '%"></i></div><b class="rk-num">' + f(v) + '</b></div>';
+    }).join(''));
+  }
+
+
+  /* 导出 CSV（UTF-8 带 BOM，Excel 直接打开不乱码）。cols: [{key,name}]，key 可为函数 */
+  function download(filename, rows, cols) {
+    var q = function (v) {
+      v = v == null ? '' : String(v);
+      if (/^[=+\-@\t\r]/.test(v) && isNaN(Number(v))) v = "'" + v;   // 防 Excel 公式注入，纯数字（含负数）不加
+      return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    var lines = [cols.map(function (c) { return q(c.name); }).join(',')].concat(rows.map(function (r) {
+      return cols.map(function (c) { return q(get(r, c.key)); }).join(','); }));
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  /* 操作单：可勾选完成、填负责人和备注、按列筛选、导出 CSV；进度存本机浏览器（不写回任何系统）。
+     opts {id:'no', cols:[{key,name,cls?,render?}], filter:'where', badge:{key,cls:row=>类名}, storageKey, exportName} */
+  function actions(target, rows, o) {
+    var el = $(target), key = 'rk-actions:' + (o.storageKey || document.title), saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+    var current = '全部', idOf = function (r) { return String(get(r, o.id || 'no')); };
+    function st(r) { return saved[idOf(r)] || (saved[idOf(r)] = { done: false, owner: r.owner || '', note: '' }); }
+    function persist() { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) { /* 本地存储不可用时只在本页有效 */ } }
+    var values = o.filter ? ['全部'].concat(rows.map(function (r) { return get(r, o.filter); }).filter(function (v, i, a) { return v && a.indexOf(v) === i; })) : [];
+    function draw() {
+      var shown = rows.filter(function (r) { return current === '全部' || get(r, o.filter) === current; });
+      var done = rows.filter(function (r) { return st(r).done; }).length;
+      var h = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="rk-chips">' +
+        values.map(function (v) { return '<button class="rk-chip-btn' + (v === current ? ' on' : '') + '" data-f="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') +
+        '</div><div class="rk-meta"><span>已完成 ' + done + ' / ' + rows.length + '</span><button class="rk-btn primary" data-export>导出操作单 CSV</button></div></div>';
+      h += '<div class="rk-table-wrap"><table class="rk-table compact rk-actions"><thead><tr><th>完成</th>' + o.cols.map(function (c) { return '<th class="' + (c.cls || '') + '">' + esc(c.name) + '</th>'; }).join('') +
+        '<th>负责人</th><th>备注</th></tr></thead><tbody>';
+      shown.forEach(function (r) {
+        var s = st(r), id = esc(idOf(r));
+        h += '<tr class="' + (s.done ? 'done' : '') + '"><td><input type="checkbox" name="done-' + id + '" data-done="' + id + '"' + (s.done ? ' checked' : '') + ' aria-label="标记完成"></td>' +
+          o.cols.map(function (c) {
+            var v = c.render ? c.render(r) : esc(get(r, c.key));
+            if (o.badge && c.key === o.badge.key) v = '<span class="rk-badge ' + o.badge.cls(r) + '">' + v + '</span>';
+            return '<td class="' + (c.cls || '') + '">' + v + '</td>'; }).join('') +
+          '<td><input class="rk-input" name="owner-' + id + '" aria-label="负责人" data-owner="' + id + '" value="' + esc(s.owner) + '" placeholder="填写"></td>' +
+          '<td><input class="rk-input" name="note-' + id + '" aria-label="备注" data-note="' + id + '" value="' + esc(s.note) + '" placeholder="执行情况"></td></tr>';
+      });
+      el.innerHTML = h + '</tbody></table></div><p class="rk-card-desc" style="margin-top:6px">进度只保存在这台电脑的浏览器里；要交接或归档请导出 CSV。所有动作需在后台核对后人工执行。</p>';
+    }
+    el.addEventListener('click', function (e) {
+      var f = e.target.getAttribute('data-f');
+      if (f != null) { current = f; draw(); }
+      if (e.target.hasAttribute('data-export')) {
+        download((o.exportName || '操作单') + '.csv', rows, o.cols.map(function (c) { return { key: c.key, name: c.name }; }).concat([
+          { key: function (r) { return st(r).done ? '已完成' : '未完成'; }, name: '完成' },
+          { key: function (r) { return st(r).owner; }, name: '负责人' }, { key: function (r) { return st(r).note; }, name: '备注' }]));
+      }
+    });
+    el.addEventListener('change', function (e) {
+      var t = e.target, id;
+      if ((id = t.getAttribute('data-done')) != null) { saved[id].done = t.checked; persist(); draw(); }
+      if ((id = t.getAttribute('data-owner')) != null) { saved[id].owner = t.value; persist(); }
+      if ((id = t.getAttribute('data-note')) != null) { saved[id].note = t.value; persist(); }
+    });
+    el.classList.add('rk-chart'); draw(); return el;
+  }
+
+  global.RK = { data: data, fmt: fmt, esc: esc, bubble: bubble, columns: columns, bars: bars, heat: heat, matrix: matrix, meter: meter, actions: actions, download: download };
+})(window);
+
+</script>
+<script>
+var D = RK.data(), F = RK.fmt, focusKw = D.focus.keyword;
+function isFocus(r){ return r.keyword === focusKw; }
+
+var actCount = D.rules.reduce(function(s, r){ return s + (r.counts['需处理'] || 0); }, 0);
+document.getElementById('stats').innerHTML = [
+  ['分析搜索词', D.counts.total_queries + ' 个', '最新周 ' + D.context.latest_period[1]],
+  ['比市场好的词', D.counts.better + ' 个', '核精准投放 / 品牌防御'],
+  ['比市场弱的词', D.counts.weaker + ' 个', '暂不扩量，先排查短板'],
+  ['S1–S4 需处理', actCount + ' 处', '对应 ' + D.counts.actions + ' 条操作项']
+].map(function(s){
+  return '<div class="rk-card rk-stat"><div class="label">'+s[0]+'</div><div class="value">'+s[1]+'</div><div class="delta flat">'+s[2]+'</div></div>';
+}).join('');
+
+var genericRows = D.board.filter(function(r){ return r.kind === '通用词'; });
+var POOL_COLOR = {'比市场好':'green','比市场弱':'orange','观察':'gray'};
+RK.bubble('#bubble', genericRows, {
+  x:'query_volume', y:'purchases_share', r:'market_purchases', label:'keyword',
+  color:function(r){ return POOL_COLOR[r.pool] || 'gray'; },
+  highlight:isFocus,
+  corners:{tl:'小词、份额高 → 稳住', br:'大词、份额低 → 机会最大'},
+  tip:function(r){ return r.keyword+'：搜索量 '+F.short(r.query_volume)+'，购买份额 '+F.pct(r.purchases_share)+'，购买率指数 '+F.idx(r.stage_index.purchases_per_clicks); }
+});
+
+RK.heat('#heat', D.board, {
+  label:'keyword', highlight:isFocus,
+  cols:[
+    {key:function(r){return r.stage_index.clicks_per_impressions;}, name:'曝光→点击'},
+    {key:function(r){return r.stage_index.carts_per_clicks;}, name:'点击→加购'},
+    {key:function(r){return r.stage_index.purchases_per_carts;}, name:'加购→购买'}
+  ]
+});
+
+var ST = {'需处理':'act','未命中':'pass','数据不够':'thin'};
+RK.matrix('#matrix', D.board, {
+  label:'keyword', highlight:isFocus,
+  cols:D.rules.map(function(r){ return {id:r.id, name:r.name}; }),
+  cell:function(row, col){
+    var c = row.cells.filter(function(x){ return x.rule === col.id; })[0];
+    var txt = '';
+    if (c.state === '需处理' && c.value != null){
+      txt = (c.rule === 'S1' || c.rule === 'S2') ? F.signed(c.value) : F.idx(c.value);
+    }
+    return {state:ST[c.state], text:txt, title:c.rule+' '+c.state+'：'+c.note};
+  }
+});
+
+function renderPoolTable(id, rows, isBetter){
+  var head = '<thead><tr><th>搜索词</th><th>类型</th><th class="r">点击</th><th class="r">购买</th><th class="r">购买率指数</th><th>'+(isBetter?'持续性':'最弱环节')+'</th></tr></thead><tbody>';
+  var body = rows.map(function(r){
+    var badge = isBetter
+      ? '<span class="rk-badge good">'+RK.esc(r.pool_tag)+'</span>'
+      : '<span class="rk-badge act">'+RK.esc(r.weakest_stage || '–')+'</span>';
+    return '<tr><td>'+RK.esc(r.keyword)+'</td><td><span class="rk-badge secondary">'+RK.esc(r.kind)+'</span></td>'
+      +'<td class="r">'+F.num(r.own_clicks)+'</td><td class="r">'+F.num(r.own_purchases)+'</td>'
+      +'<td class="r"><b>'+F.idx(r.stage_index.purchases_per_clicks)+'</b></td><td>'+badge+'</td></tr>';
+  }).join('');
+  document.getElementById(id).innerHTML = head + body + '</tbody>';
+}
+renderPoolTable('tbl-better', D.better_keywords, true);
+renderPoolTable('tbl-weaker', D.weaker_keywords, false);
+
+document.getElementById('dl-better').onclick = function(){
+  RK.download('比市场好的词_'+D.context.latest_period[1]+'.csv', D.better_keywords, [
+    {key:'keyword',name:'搜索词'},{key:'kind',name:'词类型'},{key:'pool_tag',name:'持续性'},
+    {key:'own_clicks',name:'自身点击'},{key:'own_purchases',name:'自身购买'},
+    {key:function(r){return F.idx(r.stage_index.purchases_per_clicks);},name:'购买率指数'},
+    {key:'ad_advice',name:'广告建议'}
+  ]);
+};
+document.getElementById('dl-weaker').onclick = function(){
+  RK.download('比市场弱的词_'+D.context.latest_period[1]+'.csv', D.weaker_keywords, [
+    {key:'keyword',name:'搜索词'},{key:'kind',name:'词类型'},{key:'own_clicks',name:'自身点击'},
+    {key:'own_purchases',name:'自身购买'},
+    {key:function(r){return F.idx(r.stage_index.purchases_per_clicks);},name:'购买率指数'},
+    {key:'weakest_stage',name:'最弱环节'},{key:'ad_advice',name:'排查与广告建议'}
+  ]);
+};
+
+document.getElementById('focus-title').textContent = focusKw + '：最弱环节在 ' + (D.focus.weakest_stage || '–') + '（' + F.idx(D.focus.stage_index.clicks_per_impressions) + '）';
+RK.columns('#f-cols', D.focus.trend.filter(function(t){ return t.observed; }), {
+  overlay:true, height:145,
+  label:function(t){ return t.period[0].slice(5); },
+  series:[{key:'market_purchases',name:'市场购买',color:'gray-soft'},{key:'own_purchases',name:'我们的购买',color:'blue'}]
+});
+RK.meter('#f-meter', [
+  {label:'曝光→点击', value:D.focus.stage_index.clicks_per_impressions},
+  {label:'点击→加购', value:D.focus.stage_index.carts_per_clicks},
+  {label:'加购→购买', value:D.focus.stage_index.purchases_per_carts}
+]);
+document.getElementById('f-advice').innerHTML = '<b>建议：</b>'+RK.esc(D.focus.ad_advice)+'。同时该词转化指数高于市场（'+F.idx(D.focus.stage_index.purchases_per_clicks)+'），主图优化后可优先在后台复核精准投放与出价空间。';
+
+RK.actions('#actions', D.actions, {
+  id:'no', filter:'where', storageKey:'sqp-focus-demo-'+D.context.latest_period[1],
+  exportName:'本周操作单_'+D.context.latest_period[1],
+  badge:{key:'tag', cls:function(r){ return r.state === '好消息' ? 'good' : (r.tag.indexOf('S2')===0 ? 'danger' : 'act'); }},
+  cols:[
+    {key:'no',name:'序号'},{key:'tag',name:'标签'},{key:'keyword',name:'搜索词'},
+    {key:'action',name:'动作'},{key:'where',name:'在哪里做'},{key:'evidence',name:'依据'},
+    {key:'advice',name:'怎么处理'},{key:'review',name:'复查看什么'}
+  ]
+});
+document.getElementById('foot-left').textContent = D.counts.total_queries + ' 个词 × 4 条规则 · 站点 ' + D.context.marketplace + ' · ' + D.context.latest_period.join(' ~ ');
+</script>
+</body>
+</html>

@@ -345,5 +345,5 @@ finalize 用字符串替换注入 `json.dumps(payload, ensure_ascii=False)`，�
 2. Step 1 跑 prepare → 得 workbook.json + roots_for_review.md
 3. Step 2 AI 助手分类：读 roots_for_review.md + Listing 上下文（本地快照优先，必要时 fetch_listing_context / 前台），写 root_classifications.json（严格按 term_classification.md schema，禁 uncertain）
 4. Step 3 跑 finalize → 六件套输出
-5. Step 4 验收自检：读 run_summary.json，报告待判定占比 vs 目标；超标要解释原因；输出 3 句话摘要 + 文件路径
+5. Step 4 验收自检：读 run_summary.json，报告待判定占比 vs 目标；超标要解释原因；输出必要摘要与文件路径
 6. 输出目录：`outputs/search-term-report-analyzer/{brand}/`

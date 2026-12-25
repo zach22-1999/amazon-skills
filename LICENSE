@@ -1,21 +1,59 @@
-MIT License
+Zach Amazon Skills 署名许可 1.0
+Zach Amazon Skills Attribution License 1.0
 
 Copyright (c) 2026 Zach
+公众号：Zach的进化笔记
+项目：https://github.com/zach22-1999/amazon-skills
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+一、适用材料与版本
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+本许可适用于由 Zach 有权许可、随本许可提供的 Amazon Skills 公开版内容，包括说明文档、提示词、脚本、模板和 Zach 对第三方作品的修改，以下称“许可材料”。本许可不授予对未公开资料、用户数据、商标或第三方独立内容的权利。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+第三方原始内容仍适用其原有许可证；随包的来源说明列明相应例外。Zach 对第三方作品的修改及以这些修改形成的衍生版本，在不改变第三方原始授权的前提下适用本许可。不得把本许可解释为撤销或限制第三方已经授予的权利。
+
+本许可适用于首次随附本许可的版本及随后按本许可发布的版本，不追溯改变先前已经按 MIT、Apache-2.0 或其他许可获得的版本及其既有授权。历史版本说明见项目变更记录。
+
+二、授予的权限
+
+在遵守本许可条件的前提下，Zach 免费授予任何取得许可材料的人非独占、全球性的使用、复制、修改、合并、分发、再许可及销售许可材料或其衍生版本的权利，包括商业使用。无需仅因商业使用另付许可费。再许可不得免除本许可对许可材料的要求。
+
+三、复制、改编与再分发
+
+复制或分发许可材料的全部或实质性部分时，必须保留本许可全文、版权及来源说明，并保留适用的第三方许可证和声明。独立交付单个 skill 时，这些文件必须随该 skill 携带，不能只留在原仓库根目录。
+
+对许可材料进行修改并分发时，必须清楚说明经过修改，并将修改者的贡献与 Zach 或第三方的原始贡献区分。可以使用自己的产品名称，但不得以改名、改写介绍、隐藏声明等方式抹去来源或将复用内容宣称为自己完全独立原创。
+
+四、商业交付与商业 Agent 服务中的可见署名
+
+使用许可材料或其衍生版本向客户提供收费工具包、定制开发、Agent 搭建或部署交付，或者将许可材料作为商业服务的功能组成部分时，必须在客户收到的交付说明中展示以下来源信息。商业 Agent 服务包括仅提供在线访问、不向客户交付源码的情形；是否单独对该功能收费不影响其作为商业服务组成部分时的本条义务。
+
+商业 Agent 服务还必须在用户可正常访问的“关于”或“来源说明”页面展示以下来源信息；页面入口应在正常使用界面中清晰可见。只有聊天界面时，在每位用户首次使用的欢迎信息中展示；只有 API 接口时，在提供给接入方的接入文档中展示。无需每条回答重复署名。
+
+必需的来源信息：
+本项目使用了 Zach 的 Amazon Skills。
+Skill 来源：Zach｜公众号「Zach的进化笔记」。
+项目地址：https://github.com/zach22-1999/amazon-skills
+
+署名必须以正常可读的字号和对比度展示，保留完整的作者名、公众号名称和仓库地址。支持链接的载体应提供可点击的仓库链接。可以补充所用 skill 名称和自己的改编说明；可以增加翻译，但不得删除上述身份信息。无需强制关注公众号、展示二维码或向 Zach 上报用户信息。
+
+仅置于代码注释、内部提示词、隐藏文件、不可正常访问的页面或交付方内部文档，不满足本条的客户可见要求。
+
+五、内部使用、输出与独立创作
+
+个人学习及企业内部使用，无需增加第四条的界面或交付署名；实际发生复制、改编或再分发时，仍须遵守第三条。
+
+用户数据、分析结果及用户独立创作的作品，不因使用本工具而自动归 Zach 所有或整体受本许可约束。输出实际包含许可材料的实质性部分时，仅对所含部分保留相应许可及来源。将许可材料作为商业交付或服务的功能组成部分时，第四条仍适用于该交付或服务的来源说明，而非要求将客户作品的作者改为 Zach。
+
+仅借助卖家 Skill 创建器辅助完成独立的新 skill、代码或文档，且新作品未包含、改编或集成许可材料的实质性部分，不要求新作品署名 Zach 或继承本许可。交付、改编创建器本身，或将创建器集成到商业服务中，仍适用第三、四条。
+
+六、来源说明不构成背书
+
+本许可允许为准确说明来源而使用 Zach 的姓名及上述公众号名称，不授予以 Zach 名义签约、承诺效果、提供担保或宣称官方合作、认证、背书的权利。衍生产品和服务的提供者须自行负责其修改、运行、交付和对客户的承诺。
+
+七、免责声明
+
+许可材料按现状提供，不附带任何明示或默示担保，包括适销性、特定用途适用性及不侵权担保。在适用法律允许的范围内，作者或版权人不对因使用、无法使用或其他与许可材料有关的行为产生的索赔、损害或其他责任承担责任。
+
+八、许可性质
+
+这是自定义的署名许可，不是标准 MIT 许可，也不声称已经获得 OSI 认证。不得将修改后的许可文本继续标为 MIT。除非 Zach 另行书面许可，对许可材料的使用须遵守本许可的适用条件。本许可中文文本为准。

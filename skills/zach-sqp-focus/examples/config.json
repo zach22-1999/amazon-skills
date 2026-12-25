@@ -1,0 +1,14 @@
+{
+  "marketplace": "US",
+  "brand_aliases": ["abc"],
+  "thresholds": {
+    "impressions": 100,
+    "clicks": 30,
+    "carts": 10,
+    "purchases": 5,
+    "volume_move": 0.2,
+    "share_squeeze": 0.15,
+    "funnel_index": 0.7
+  },
+  "focus_query": "bluetooth speaker"
+}

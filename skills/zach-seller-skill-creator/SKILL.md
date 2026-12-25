@@ -1,24 +1,39 @@
 ---
 name: zach-seller-skill-creator
 description: 亚马逊卖家专用的 skill 创建器（中文）。当用户想把一个亚马逊运营/自媒体/日常工作流程变成可复用的 skill 时使用。触发场景包括但不限于：用户说"我想做一个 skill""把这个流程变成 skill""帮我写个自动化""优化我已有的 skill""给这个工作流做个自动化"，即使用户没用"skill"这个词，只要在描述"以后每次都这样做"的重复性工作时也应触发。本 skill 的核心差异：强制用户先回答 6 个业务问题（业务目标/过去做法/具体步骤/方法论/调用方式/期望输出）再进入创建流程，防止产出空洞 skill。Create new skills, improve existing skills, run evals and benchmarks — tailored for Amazon sellers with a Chinese-first workflow.
+license: See LICENSE and NOTICE.md; third-party licenses are preserved.
 ---
+
+## 商业复用与来源署名
+
+本 skill 随附 [Zach Amazon Skills 署名许可 1.0](LICENSE) 和 [来源说明](NOTICE.md)。用于商业交付、Agent 代搭建或商业在线服务时，必须在客户交付说明及用户可见的来源入口保留 Zach、公众号「Zach的进化笔记」和仓库地址；纯聊天界面用首次欢迎信息，纯 API 用接入文档。具体适用边界及展示标准见许可第四、五条，不能只藏在代码或内部提示词中。
+
+> 本项目使用了 Zach 的 Amazon Skills。
+>
+> Skill 来源：Zach｜公众号「Zach的进化笔记」。
+>
+> 项目地址：[Amazon Skills](https://github.com/zach22-1999/amazon-skills)
+
+生成商业交付说明或 Agent 入口时落实上述展示，并在交付前检查实际可见位置；缺失时补齐后再确认本项完成。个人学习、企业内部使用不增加界面署名，不要求每条回答重复，不将客户独立作品的作者改为 Zach。署名不表示 Zach 为衍生产品背书。
+
+本创建器基于 Anthropic 官方 skill-creator 改编，保留 [Apache-2.0 原文](LICENSE.txt)。只在新产物实际包含、改编或集成许可材料时保留对应许可与来源；仅借助创建器辅助完成的独立作品，不自动套用 Zach 署名或本许可。
 
 # 卖家 Skill 创建器
 
 这是一个**中文版**的 skill 创建器，基于 Anthropic 官方 `skill-creator` 重构，针对亚马逊卖家（AI 基础较弱但有丰富业务经验的用户）优化。
 
-## 核心差异：6 问硬门禁
+## 核心差异：六个必须先查清的问题
 
 官方 `skill-creator` 上来就问"这个 skill 要做什么"。卖家用户经常给出空洞的答案（比如"帮我做关键词分析"），导致产出的 skill 只是一份说明书、没有业务深度。
 
-**本 skill 在官方流程前插入 6 个强制问题**。这 6 个问题是**硬门禁**——任何一个为空或答得敷衍，不得进入写 SKILL.md 的阶段。
+**本 skill 在官方流程前插入 6 个强制问题**。这 6 个问题是**必须满足的条件**——任何一个为空或答得敷衍，不得进入写 SKILL.md 的阶段。
 
 ---
 
 ## 工作流总览
 
 ```
-【阶段 0】6 问硬门禁  ← 卖家版新增
+【阶段 0】六个必须先查清的问题  ← 卖家版新增
     ↓
 【阶段 1】意图澄清（基于阶段 0 已收集结果）
     ↓
@@ -51,11 +66,11 @@ description: 亚马逊卖家专用的 skill 创建器（中文）。当用户想
 - 不要动辄写"必须 MUST、绝对 NEVER"这样的强硬指令，而是解释"为什么这样做"
 - 读到用户有明显的技术背景信号（会聊脚本、Git、JSON），可以切换到更专业的表达
 
-禁用词（继承工作区规则）：赋能、抓手、综上所述、一言以蔽之、多维度赋能。
+表达要求继承对应工作区规则：具体说明对象、动作、依据和结果，删去没有信息的套话。
 
 ---
 
-## 【阶段 0】6 问硬门禁
+## 【阶段 0】六个必须先查清的问题
 
 阶段 0 的正式执行脚本在 `references/6问引导式流程.md`。先读它，再开始问。**不要**把 `references/6问模板.md` 当成用户填写入口发出去。
 
@@ -83,7 +98,7 @@ description: 亚马逊卖家专用的 skill 创建器（中文）。当用户想
 | Q5 调用方式 | YAML `description` 字段 + `## 触发场景` 段 |
 | Q6 期望输出 | `## 输出规范` 段 |
 
-### 硬门禁规则
+### 必须满足的条件规则
 
 采用“逐题门禁 + 阶段末总门禁”：
 
@@ -597,7 +612,7 @@ python -m scripts.package_skill <path/to/skill-folder>
 
 最后再重复一次核心循环：
 
-1. 用户提出想法 → 过 6 问硬门禁
+1. 用户提出想法 → 过 六个必须先查清的问题
 2. 写 SKILL.md 初稿 → 写 2-3 个测试用例
 3. 并行跑 with/without 测试 → 启动 HTML 查看器让用户看
 4. 读用户反馈 → 改 skill

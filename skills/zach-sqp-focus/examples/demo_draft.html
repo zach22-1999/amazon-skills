@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABC Bluetooth Speaker · 纯 SQP 聚焦分析</title>
+<link rel="stylesheet" href="../assets/rk-ui.css">
+</head>
+<body class="rk-page">
+<div class="rk-wrap">
+  <header class="rk-header">
+    <div>
+      <div class="rk-crumb">sqp-focus · 纯 SQP 分析演示（人工合成数据，虚构品牌 ABC · ASIN B0DEMO0SPK）</div>
+      <h1 class="rk-h1">ABC Bluetooth Speaker：核心大词转化赢过市场，短板在点击率与 4 个弱词</h1>
+    </div>
+    <div class="rk-meta">
+      <span>4 周 SQP（11-08 ~ 12-05）· 无广告后台依赖</span>
+      <span class="rk-badge warn">最新完整周 2026-12-05</span>
+    </div>
+  </header>
+
+  <div class="rk-grid cols-4" id="stats"></div>
+
+  <div class="rk-grid split">
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">① 局面：每个通用词的市场多大，我们拿到多少</h2>
+          <p class="card-desc rk-card-desc">横轴搜索量，纵轴购买份额，气泡大小 = 市场购买量；2 个品牌词份额较高（78.7%–100.0%），已移出坐标避免压缩通用词</p>
+        </div>
+        <div class="rk-legend">
+          <span><i class="dot" style="background:var(--rk-green)"></i>比市场好</span>
+          <span><i class="dot" style="background:var(--rk-orange)"></i>比市场弱</span>
+          <span><i class="dot" style="background:var(--rk-gray)"></i>观察</span>
+        </div>
+      </div>
+      <div id="bubble"></div>
+      <div class="rk-read"><b>读法：</b>最大两个通用词 <code>bluetooth speaker</code>（份额 8.1%）和 <code>portable bluetooth speaker</code>（份额 9.2%）占比都不到一成；其中大词本身转化优于市场（1.13），拉高点击率就是最大增量。</div>
+    </section>
+
+    <section class="rk-callout act" style="align-self:start">
+      <div class="title">本周先做三件事</div>
+      <p style="margin:6px 0 8px"><b>1. 抢回被挤出的份额：</b><code>portable bluetooth speaker</code> 搜索量 +4%，但曝光份额相对掉了 22%（S2）。先查自然位是否滑落，再决定是否调竞价。</p>
+      <p style="margin:0 0 8px"><b>2. 先修主图，再加广告：</b><code>bluetooth speaker</code> 与 <code>wireless bluetooth speaker</code> 购买率都赢过市场（1.13 / 1.28），但点击率只有市场的 0.65 / 0.62。</p>
+      <p style="margin:0"><b>3. 拦住 4 个弱转化词：</b><code>mini bluetooth speaker</code>、<code>party speaker with lights</code>、<code>shower speaker waterproof</code> 均低于市场 0.70（S4），先停扩量，按各自短板改承接。</p>
+    </section>
+  </div>
+
+  <div class="rk-grid cols-2">
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">② 卡在哪一步：每一步我们的转化 ÷ 市场</h2>
+          <p class="rk-card-desc">1.00 = 与同词市场均值一致；橙色越深越落后，蓝色越深越领先</p>
+        </div>
+      </div>
+      <div id="heat"></div>
+      <div class="rk-read"><b>读法：</b><code>waterproof</code>、<code>outdoor</code>、<code>bass</code> 三个场景词全链路稳赢市场；<code>party speaker with lights</code> 卡在点击→加购（0.60），<code>shower speaker waterproof</code> 卡在加购→购买（0.57）。</div>
+    </section>
+
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">规则检查：精简 4 条纯 SQP 规则（S1–S4）</h2>
+          <p class="rk-card-desc">悬停格子看依据；不含需广告后台支持的规则，避免满屏斜纹</p>
+        </div>
+        <div class="rk-legend">
+          <span><i style="background:var(--rk-orange)"></i>需处理</span>
+          <span><i style="background:var(--rk-muted)"></i>未命中</span>
+          <span><i class="hatch"></i>数据不够</span>
+        </div>
+      </div>
+      <div id="matrix"></div>
+      <div class="rk-read"><b>读法：</b>S1（需求上涨）命中 <code>outdoor speaker waterproof</code>（+32%），S2（被挤出）命中 <code>portable bluetooth speaker</code>（-22%）；<code>bluetooth speaker for bike</code> 因点击不足 30，S4 保持「数据不够」。</div>
+    </section>
+  </div>
+
+  <div class="rk-grid cols-2">
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">③ 比市场好的词（核精准投放 / 稳住防御）</h2>
+          <p class="rk-card-desc">点击 ≥ 30、购买 ≥ 5 且购买率指数 &gt; 1.00；投放前需在后台核对 CPC 与 ACOS</p>
+        </div>
+        <button class="rk-btn" id="dl-better">导出 CSV</button>
+      </div>
+      <div class="rk-table-wrap"><table class="rk-table compact" id="tbl-better"></table></div>
+    </section>
+
+    <section class="rk-card">
+      <div class="rk-card-head">
+        <div>
+          <h2 class="rk-card-title">④ 比市场弱的词（暂不扩量 / 先排查短板）</h2>
+          <p class="rk-card-desc">点击 ≥ 30 且购买率指数 &lt; 1.00（含 0–4 单）；先修最弱环节再动广告</p>
+        </div>
+        <button class="rk-btn" id="dl-weaker">导出 CSV</button>
+      </div>
+      <div class="rk-table-wrap"><table class="rk-table compact" id="tbl-weaker"></table></div>
+    </section>
+  </div>
+
+  <section class="rk-card emph" style="margin-top:16px">
+    <div class="rk-card-head">
+      <div><h2 class="rk-card-title" id="focus-title">头号词深挖</h2></div>
+      <span class="rk-badge solid">最大通用词</span>
+    </div>
+    <div class="rk-grid cols-2" style="margin-top:0">
+      <div>
+        <p class="rk-sub">最近 4 周购买：市场 vs 我们</p>
+        <div id="f-cols"></div>
+        <div class="rk-legend" style="margin-top:4px">
+          <span><i style="background:var(--rk-gray-soft)"></i>市场购买</span>
+          <span><i style="background:var(--rk-blue)"></i>我们的购买</span>
+        </div>
+      </div>
+      <div>
+        <p class="rk-sub">本周漏斗三段指数（竖线 = 1.00 与市场持平）</p>
+        <div id="f-meter"></div>
+        <div class="rk-read" id="f-advice" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rk-card" style="margin-top:16px" id="ops">
+    <div class="rk-card-head">
+      <div>
+        <h2 class="rk-card-title">本周操作单：直接分给运营执行</h2>
+        <p class="rk-card-desc">可按执行位置筛选、勾选完成、填写负责人和备注，再导出 CSV 交接（进度仅保存在本机浏览器，不写回任何系统）</p>
+      </div>
+    </div>
+    <div id="actions"></div>
+  </section>
+
+  <footer class="rk-footer">
+    <span id="foot-left"></span>
+    <span>口径：原始计数相除（非原表 Rate）；市场包含自身；全部示例为虚构合成数据</span>
+  </footer>
+</div>
+
+<script type="application/json" id="rk-data"></script>
+<script src="../assets/rk-ui.js"></script>
+<script>
+var D = RK.data(), F = RK.fmt, focusKw = D.focus.keyword;
+function isFocus(r){ return r.keyword === focusKw; }
+
+var actCount = D.rules.reduce(function(s, r){ return s + (r.counts['需处理'] || 0); }, 0);
+document.getElementById('stats').innerHTML = [
+  ['分析搜索词', D.counts.total_queries + ' 个', '最新周 ' + D.context.latest_period[1]],
+  ['比市场好的词', D.counts.better + ' 个', '核精准投放 / 品牌防御'],
+  ['比市场弱的词', D.counts.weaker + ' 个', '暂不扩量，先排查短板'],
+  ['S1–S4 需处理', actCount + ' 处', '对应 ' + D.counts.actions + ' 条操作项']
+].map(function(s){
+  return '<div class="rk-card rk-stat"><div class="label">'+s[0]+'</div><div class="value">'+s[1]+'</div><div class="delta flat">'+s[2]+'</div></div>';
+}).join('');
+
+var genericRows = D.board.filter(function(r){ return r.kind === '通用词'; });
+var POOL_COLOR = {'比市场好':'green','比市场弱':'orange','观察':'gray'};
+RK.bubble('#bubble', genericRows, {
+  x:'query_volume', y:'purchases_share', r:'market_purchases', label:'keyword',
+  color:function(r){ return POOL_COLOR[r.pool] || 'gray'; },
+  highlight:isFocus,
+  corners:{tl:'小词、份额高 → 稳住', br:'大词、份额低 → 机会最大'},
+  tip:function(r){ return r.keyword+'：搜索量 '+F.short(r.query_volume)+'，购买份额 '+F.pct(r.purchases_share)+'，购买率指数 '+F.idx(r.stage_index.purchases_per_clicks); }
+});
+
+RK.heat('#heat', D.board, {
+  label:'keyword', highlight:isFocus,
+  cols:[
+    {key:function(r){return r.stage_index.clicks_per_impressions;}, name:'曝光→点击'},
+    {key:function(r){return r.stage_index.carts_per_clicks;}, name:'点击→加购'},
+    {key:function(r){return r.stage_index.purchases_per_carts;}, name:'加购→购买'}
+  ]
+});
+
+var ST = {'需处理':'act','未命中':'pass','数据不够':'thin'};
+RK.matrix('#matrix', D.board, {
+  label:'keyword', highlight:isFocus,
+  cols:D.rules.map(function(r){ return {id:r.id, name:r.name}; }),
+  cell:function(row, col){
+    var c = row.cells.filter(function(x){ return x.rule === col.id; })[0];
+    var txt = '';
+    if (c.state === '需处理' && c.value != null){
+      txt = (c.rule === 'S1' || c.rule === 'S2') ? F.signed(c.value) : F.idx(c.value);
+    }
+    return {state:ST[c.state], text:txt, title:c.rule+' '+c.state+'：'+c.note};
+  }
+});
+
+function renderPoolTable(id, rows, isBetter){
+  var head = '<thead><tr><th>搜索词</th><th>类型</th><th class="r">点击</th><th class="r">购买</th><th class="r">购买率指数</th><th>'+(isBetter?'持续性':'最弱环节')+'</th></tr></thead><tbody>';
+  var body = rows.map(function(r){
+    var badge = isBetter
+      ? '<span class="rk-badge good">'+RK.esc(r.pool_tag)+'</span>'
+      : '<span class="rk-badge act">'+RK.esc(r.weakest_stage || '–')+'</span>';
+    return '<tr><td>'+RK.esc(r.keyword)+'</td><td><span class="rk-badge secondary">'+RK.esc(r.kind)+'</span></td>'
+      +'<td class="r">'+F.num(r.own_clicks)+'</td><td class="r">'+F.num(r.own_purchases)+'</td>'
+      +'<td class="r"><b>'+F.idx(r.stage_index.purchases_per_clicks)+'</b></td><td>'+badge+'</td></tr>';
+  }).join('');
+  document.getElementById(id).innerHTML = head + body + '</tbody>';
+}
+renderPoolTable('tbl-better', D.better_keywords, true);
+renderPoolTable('tbl-weaker', D.weaker_keywords, false);
+
+document.getElementById('dl-better').onclick = function(){
+  RK.download('比市场好的词_'+D.context.latest_period[1]+'.csv', D.better_keywords, [
+    {key:'keyword',name:'搜索词'},{key:'kind',name:'词类型'},{key:'pool_tag',name:'持续性'},
+    {key:'own_clicks',name:'自身点击'},{key:'own_purchases',name:'自身购买'},
+    {key:function(r){return F.idx(r.stage_index.purchases_per_clicks);},name:'购买率指数'},
+    {key:'ad_advice',name:'广告建议'}
+  ]);
+};
+document.getElementById('dl-weaker').onclick = function(){
+  RK.download('比市场弱的词_'+D.context.latest_period[1]+'.csv', D.weaker_keywords, [
+    {key:'keyword',name:'搜索词'},{key:'kind',name:'词类型'},{key:'own_clicks',name:'自身点击'},
+    {key:'own_purchases',name:'自身购买'},
+    {key:function(r){return F.idx(r.stage_index.purchases_per_clicks);},name:'购买率指数'},
+    {key:'weakest_stage',name:'最弱环节'},{key:'ad_advice',name:'排查与广告建议'}
+  ]);
+};
+
+document.getElementById('focus-title').textContent = focusKw + '：最弱环节在 ' + (D.focus.weakest_stage || '–') + '（' + F.idx(D.focus.stage_index.clicks_per_impressions) + '）';
+RK.columns('#f-cols', D.focus.trend.filter(function(t){ return t.observed; }), {
+  overlay:true, height:145,
+  label:function(t){ return t.period[0].slice(5); },
+  series:[{key:'market_purchases',name:'市场购买',color:'gray-soft'},{key:'own_purchases',name:'我们的购买',color:'blue'}]
+});
+RK.meter('#f-meter', [
+  {label:'曝光→点击', value:D.focus.stage_index.clicks_per_impressions},
+  {label:'点击→加购', value:D.focus.stage_index.carts_per_clicks},
+  {label:'加购→购买', value:D.focus.stage_index.purchases_per_carts}
+]);
+document.getElementById('f-advice').innerHTML = '<b>建议：</b>'+RK.esc(D.focus.ad_advice)+'。同时该词转化指数高于市场（'+F.idx(D.focus.stage_index.purchases_per_clicks)+'），主图优化后可优先在后台复核精准投放与出价空间。';
+
+RK.actions('#actions', D.actions, {
+  id:'no', filter:'where', storageKey:'sqp-focus-demo-'+D.context.latest_period[1],
+  exportName:'本周操作单_'+D.context.latest_period[1],
+  badge:{key:'tag', cls:function(r){ return r.state === '好消息' ? 'good' : (r.tag.indexOf('S2')===0 ? 'danger' : 'act'); }},
+  cols:[
+    {key:'no',name:'序号'},{key:'tag',name:'标签'},{key:'keyword',name:'搜索词'},
+    {key:'action',name:'动作'},{key:'where',name:'在哪里做'},{key:'evidence',name:'依据'},
+    {key:'advice',name:'怎么处理'},{key:'review',name:'复查看什么'}
+  ]
+});
+document.getElementById('foot-left').textContent = D.counts.total_queries + ' 个词 × 4 条规则 · 站点 ' + D.context.marketplace + ' · ' + D.context.latest_period.join(' ~ ');
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "tenant": "ExampleBrand-SYNTHETIC",
+  "data_label": "synthetic_test",
+  "files": [
+    {
+      "path": "raw/synthetic-2026-07.csv",
+      "marketplace": "US",
+      "view_type": "brand",
+      "view_id": "ExampleBrand",
+      "period": "MONTH",
+      "start_date": "2026-07-01",
+      "end_date": "2026-07-31",
+      "rate_unit": "fraction",
+      "currency": "USD"
+    },
+    {
+      "path": "raw/synthetic-2026-08.csv",
+      "marketplace": "US",
+      "view_type": "brand",
+      "view_id": "ExampleBrand",
+      "period": "MONTH",
+      "start_date": "2026-08-01",
+      "end_date": "2026-08-31",
+      "rate_unit": "fraction",
+      "currency": "USD"
+    },
+    {
+      "path": "raw/synthetic-2026-09.csv",
+      "marketplace": "US",
+      "view_type": "brand",
+      "view_id": "ExampleBrand",
+      "period": "MONTH",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-30",
+      "rate_unit": "fraction",
+      "currency": "USD"
+    }
+  ],
+  "sample_thresholds": {
+    "impressions": 100,
+    "clicks": 30,
+    "carts": 10
+  }
+}
